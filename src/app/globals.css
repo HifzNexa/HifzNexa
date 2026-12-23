@@ -1,2 +1,27 @@
 @import "tailwindcss";
-:root{--paper:#f6f8f5;--ink:#18352a;--green:#155c43}*{box-sizing:border-box}html,body{min-height:100%;background:var(--paper)}body{margin:0;color:var(--ink);font-family:Arial,Helvetica,sans-serif}button,input,select,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transparent}::selection{background:#cce6d7;color:#173d2d}.arabic{font-family:"Noto Naskh Arabic","Amiri",serif;line-height:2.15}
+:root{--paper:#f7f7f1;--ink:#18352a;--green:#155c43;--surface:#fffefa;--line:#e5e9df}
+*{box-sizing:border-box}
+html,body{min-height:100%;background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+button,input,select,textarea{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+::selection{background:#cce6d7;color:#173d2d}
+.arabic{font-family:"Noto Naskh Arabic","Amiri",serif;line-height:2.15}
+.sidebar,.topbar,.mobile-nav{background:var(--surface)}
+.nav-link{color:#52665b}.nav-link:hover{background:#edf4ee;color:#155c43}
+.nav-active{background:#155c43;color:white}
+.control{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.dark{color-scheme:dark;--paper:#101d18;--ink:#e5eee8;--surface:#172820;--line:#30463a}
+.dark body{background:var(--paper);color:var(--ink)}
+.dark .bg-white{background:var(--surface)!important}
+.dark .bg-emerald-50{background:#203c2e!important}
+.dark .bg-emerald-100{background:#284a38!important}
+.dark .text-slate-500,.dark .text-slate-400,.dark .text-slate-600{color:#aabbb0!important}
+.dark .text-emerald-950{color:#e5eee8!important}
+.dark .border,.dark .border-b,.dark .border-r,.dark .divide-y>*{border-color:var(--line)!important}
+.dark .text-emerald-700{color:#8bc5a0!important}
+.dark .hover\\:bg-emerald-50:hover{background:#203c2e!important}
+.dark .nav-link{color:#c1d2c7}.dark .nav-link:hover{background:#203c2e;color:#b9e2c5}
+.dark .nav-active{background:#236346;color:white}
+.dark .bg-\\[\\#e8f1eb\\]{background:#203c2e!important}
+.dark input,.dark select,.dark textarea{background:var(--surface);color:var(--ink);border-color:var(--line)}

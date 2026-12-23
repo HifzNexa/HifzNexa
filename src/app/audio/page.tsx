@@ -1,0 +1,76 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import {Shell} from "@/components/shell";
+import {Play,Pause,SkipBack,SkipForward,Repeat,Headphones} from "lucide-react";
+
+type Reciter={id:string;name:string};
+type AudioAyah={numberInSurah:number;audio:string; text:string};
+const reciters:Reciter[]=[
+ {id:"ar.alafasy",name:"Mishary Rashid Alafasy"},
+ {id:"ar.husary",name:"Mahmoud Khalil Al-Husary"},
+ {id:"ar.minshawi",name:"Mohamed Siddiq Al-Minshawi"},
+ {id:"ar.abdurrahmaansudais",name:"Abdurrahman As-Sudais"}
+];
+
+export default function AudioPage(){
+ const [surah,setSurah]=useState(1);
+ const [reciter,setReciter]=useState("ar.alafasy");
+ const [repeat,setRepeat]=useState(1);
+ const [speed,setSpeed]=useState(1);
+ const [ayahs,setAyahs]=useState<AudioAyah[]>([]);
+ const [index,setIndex]=useState(0);
+ const [loading,setLoading]=useState(false);
+ const [error,setError]=useState("");
+ const [playing,setPlaying]=useState(false);
+ const [remaining,setRemaining]=useState(1);
+ const audioRef=useRef<HTMLAudioElement>(null);
+ const current=ayahs[index];
+
+ useEffect(()=>{
+  let active=true;
+  async function load(){
+   setLoading(true);setError("");setAyahs([]);setIndex(0);setPlaying(false);
+   try{
+    const response=await fetch(`https://api.alquran.cloud/v1/surah/${surah}/${reciter}`);
+    if(!response.ok)throw new Error("Recitation service is temporarily unavailable.");
+    const json=await response.json();
+    if(json.code!==200||!Array.isArray(json.data?.ayahs))throw new Error("No audio was returned for this reciter.");
+    if(active){setAyahs(json.data.ayahs);setRemaining(repeat)}
+   }catch(e){if(active)setError(e instanceof Error?e.message:"Could not load recitation.");}
+   finally{if(active)setLoading(false)}
+  }
+  void load();
+  return ()=>{active=false};
+ },[surah,reciter]);
+
+ useEffect(()=>{if(audioRef.current)audioRef.current.playbackRate=speed},[speed,current]);
+ function play(){if(!audioRef.current||!current)return;setRemaining(repeat);void audioRef.current.play().then(()=>setPlaying(true)).catch(()=>setError("Tap play again to start audio."))}
+ function handleEnded(){
+  if(remaining>1){setRemaining(v=>v-1);if(audioRef.current){audioRef.current.currentTime=0;void audioRef.current.play()}}
+  else if(index<ayahs.length-1){setRemaining(repeat);setIndex(v=>v+1)}
+  else{setPlaying(false);setRemaining(repeat)}
+ }
+ function jump(next:number){setIndex(Math.max(0,Math.min(ayahs.length-1,next)));setRemaining(repeat);setPlaying(false);if(audioRef.current)audioRef.current.pause()}
+ return <Shell><div className="mx-auto max-w-4xl px-5 py-8 md:px-10">
+  <p className="text-sm font-semibold tracking-wide text-emerald-700">QURAN RECITATION</p>
+  <h1 className="mt-2 text-3xl font-black">Listen & repeat</h1>
+  <p className="mt-2 text-slate-500">Choose a reciter, select a Surah, and repeat each ayah for memorization.</p>
+  <div className="mt-6 grid gap-4 sm:grid-cols-2">
+   <label className="text-sm font-semibold">Reciter<select value={reciter} onChange={e=>setReciter(e.target.value)} className="control mt-2 w-full rounded-xl p-3">{reciters.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+   <label className="text-sm font-semibold">Surah number (1–114)<input type="number" min="1" max="114" value={surah} onChange={e=>setSurah(Math.max(1,Math.min(114,Number(e.target.value)||1)))} className="control mt-2 w-full rounded-xl p-3"/></label>
+  </div>
+  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+   <label className="text-sm font-semibold">Repeat each ayah<select value={repeat} onChange={e=>{setRepeat(Number(e.target.value));setRemaining(Number(e.target.value))}} className="control mt-2 w-full rounded-xl p-3">{[1,3,5,10].map(n=><option key={n} value={n}>{n} {n===1?"time":"times"}</option>)}</select></label>
+   <label className="text-sm font-semibold">Playback speed<select value={speed} onChange={e=>setSpeed(Number(e.target.value))} className="control mt-2 w-full rounded-xl p-3"><option value="1">Normal</option><option value="0.85">0.85×</option><option value="0.7">0.7×</option><option value="0.5">0.5×</option></select></label>
+  </div>
+  <section className="mt-6 rounded-3xl border bg-white p-6 shadow-sm md:p-8">
+   <div className="flex items-center gap-3"><span className="rounded-2xl bg-emerald-50 p-3 text-emerald-800"><Headphones/></span><div><p className="font-bold">Ayah player</p><p className="text-xs text-slate-500">{reciters.find(r=>r.id===reciter)?.name}</p></div></div>
+   {loading?<p className="py-12 text-center text-sm text-slate-500">Loading recitation…</p>:error?<p role="alert" className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{error}</p>:current?<><div className="py-10 text-center"><p className="text-sm text-slate-500">Surah {surah} · Ayah {current.numberInSurah}</p><p className="mt-3 text-sm text-emerald-700">Repeat {repeat}× · {remaining} remaining</p><div className="mx-auto mt-5 h-1.5 max-w-md overflow-hidden rounded-full bg-emerald-100"><div className="h-full rounded-full bg-emerald-700" style={{width:`${((index+1)/ayahs.length)*100}%`}}/></div></div>
+    <audio ref={audioRef} src={current.audio} onEnded={handleEnded} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>setError("This audio track could not be played. Try another reciter.")}/>
+    <div className="flex items-center justify-center gap-5"><button aria-label="Previous ayah" onClick={()=>jump(index-1)} disabled={index===0} className="control rounded-full p-3 disabled:opacity-30"><SkipBack/></button><button aria-label={playing?"Pause":"Play"} onClick={()=>{if(playing)audioRef.current?.pause();else play()}} className="rounded-full bg-emerald-900 p-4 text-white"><span className="sr-only">{playing?"Pause":"Play"}</span>{playing?<Pause/>:<Play/>}</button><button aria-label="Next ayah" onClick={()=>jump(index+1)} disabled={index===ayahs.length-1} className="control rounded-full p-3 disabled:opacity-30"><SkipForward/></button></div>
+    <p className="mt-5 text-center text-xs text-slate-400">Ayah {index+1} of {ayahs.length}</p>
+   </>:<p className="py-12 text-center text-sm text-slate-500">Choose a Surah to load recitation.</p>}
+  </section>
+  <p className="mt-4 text-xs text-slate-400">Audio is streamed from AlQuran Cloud. Availability may vary by reciter and network.</p>
+ </div></Shell>
+}

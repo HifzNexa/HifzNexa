@@ -6,7 +6,7 @@ export async function middleware(request:NextRequest){
  if(!url||!key)return response;
  const supabase=createServerClient(url,key,{cookies:{getAll:()=>request.cookies.getAll(),setAll(values){values.forEach(({name,value})=>request.cookies.set(name,value));response=NextResponse.next({request});values.forEach(({name,value,options})=>response.cookies.set(name,value,options));}}});
  const {data:{user}}=await supabase.auth.getUser();
- const protectedPath=["/dashboard","/quran","/my-hifz","/planner","/progress","/settings"].some(path=>request.nextUrl.pathname===path||request.nextUrl.pathname.startsWith(path+"/"));
+ const protectedPath=["/dashboard","/quran","/my-hifz","/planner","/progress","/settings","/self-test"].some(path=>request.nextUrl.pathname===path||request.nextUrl.pathname.startsWith(path+"/"));
  if(protectedPath&&!user){const target=request.nextUrl.clone();target.pathname="/login";return NextResponse.redirect(target);}
  if(user&&(request.nextUrl.pathname==="/login"||request.nextUrl.pathname==="/register")){const target=request.nextUrl.clone();target.pathname="/dashboard";return NextResponse.redirect(target);}
  return response;

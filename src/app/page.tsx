@@ -63,7 +63,7 @@ export default function Home() {
               <span className="rounded-2xl bg-white/10 p-3 text-amber-200"><BookOpen size={25}/></span>
             </div>
             <div className="mt-7 rounded-2xl border border-white/10 bg-white/[0.07] p-5">
-              <p className="text-xs font-semibold text-emerald-200">TODAY'S INTENTION</p>
+              <p className="text-xs font-semibold text-emerald-200">TODAY&apos;S INTENTION</p>
               <p className="mt-2 text-lg font-semibold">Learn with focus. Revise with care.</p>
               <div className="mt-5 grid grid-cols-3 gap-2">
                 <div className="rounded-xl bg-white/10 p-3"><p className="text-xs text-emerald-200">Sabaq</p><p className="mt-1 text-2xl font-black">05</p><p className="text-[10px] text-emerald-100/60">new ayat</p></div>

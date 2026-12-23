@@ -1,0 +1,2 @@
+@import "tailwindcss";
+:root{--paper:#f6f8f5;--ink:#18352a;--green:#155c43}*{box-sizing:border-box}html,body{min-height:100%;background:var(--paper)}body{margin:0;color:var(--ink);font-family:Arial,Helvetica,sans-serif}button,input,select,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transparent}::selection{background:#cce6d7;color:#173d2d}.arabic{font-family:"Noto Naskh Arabic","Amiri",serif;line-height:2.15}

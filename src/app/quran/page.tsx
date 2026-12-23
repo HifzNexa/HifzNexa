@@ -1,261 +1,29 @@
 "use client";
-
-export const dynamic = "force-dynamic";
-
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Shell } from "@/components/shell";
 import { createClient } from "@/lib/supabase/client";
-
-type Surah = {
-  id: number;
-  name_arabic: string;
-  name_english: string;
-  name_transliteration: string | null;
-  ayah_count: number;
-};
-
-type Ayah = {
-  id: number;
-  surah_id: number;
-  ayah_number: number;
-  juz_number: number;
-  text_uthmani: string;
-};
-
-export default function Quran() {
-  const [surahs, setSurahs] = useState<Surah[]>([]);
-  const [ayahs, setAyahs] = useState<Ayah[]>([]);
-  const [selected, setSelected] = useState(1);
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<Record<number, string>>({});
-  const [bookmarks, setBookmarks] = useState<number[]>([]);
-  const [message, setMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
-  const db = createClient();
-
-  useEffect(() => {
-    db.from("surahs")
-      .select("*")
-      .order("id")
-      .then(({ data, error }) => {
-        if (error) {
-          setErrorMessage("Verified Quran data has not been imported yet.");
-        } else {
-          setSurahs(data ?? []);
-        }
-      });
-  }, []);
-
-  useEffect(() => {
-    async function loadAyahs() {
-      const { data, error } = await db
-        .from("ayahs")
-        .select("*")
-        .eq("surah_id", selected)
-        .order("ayah_number");
-
-      if (error) {
-        setAyahs([]);
-        return;
-      }
-
-      setAyahs(data ?? []);
-
-      if (data?.length) {
-        const ids = data.map((ayah) => ayah.id);
-        const { data: progress } = await db
-          .from("hifz_progress")
-          .select("ayah_id,status")
-          .in("ayah_id", ids);
-
-        setStatus(
-          Object.fromEntries(
-            (progress ?? []).map((item) => [item.ayah_id, item.status])
-          )
-        );
-
-        const { data: savedBookmarks } = await db
-          .from("bookmarks")
-          .select("ayah_id")
-          .in("ayah_id", ids);
-
-        setBookmarks((savedBookmarks ?? []).map((item) => item.ayah_id));
-      }
-    }
-
-    void loadAyahs();
-  }, [selected]);
-
-  async function updateProgress(id: number, value: string) {
-    const {
-      data: { user },
-    } = await db.auth.getUser();
-
-    if (!user) {
-      setMessage("Please sign in.");
-      return;
-    }
-
-    const { error } = await db.from("hifz_progress").upsert(
-      {
-        user_id: user.id,
-        ayah_id: id,
-        status: value,
-        memorized_at:
-          value === "memorized" ? new Date().toISOString() : null,
-      },
-      { onConflict: "user_id,ayah_id" }
-    );
-
-    setMessage(error?.message ?? "Progress saved.");
-
-    if (!error) {
-      setStatus((current) => ({ ...current, [id]: value }));
-    }
-  }
-
-  async function toggleBookmark(id: number) {
-    const {
-      data: { user },
-    } = await db.auth.getUser();
-
-    if (!user) {
-      setMessage("Please sign in.");
-      return;
-    }
-
-    const exists = bookmarks.includes(id);
-    const result = exists
-      ? await db
-          .from("bookmarks")
-          .delete()
-          .eq("user_id", user.id)
-          .eq("ayah_id", id)
-      : await db.from("bookmarks").insert({ user_id: user.id, ayah_id: id });
-
-    setMessage(
-      result.error?.message ??
-        (exists ? "Bookmark removed." : "Bookmarked.")
-    );
-
-    if (!result.error) {
-      setBookmarks((current) =>
-        exists ? current.filter((item) => item !== id) : [...current, id]
-      );
-    }
-  }
-
-  const filteredSurahs = surahs.filter((surah) =>
-    (surah.name_english + " " + (surah.name_transliteration ?? ""))
-      .toLowerCase()
-      .includes(query.toLowerCase())
-  );
-
-  return (
-    <Shell>
-      <div className="mx-auto max-w-6xl px-5 py-8 md:px-10">
-        <p className="text-sm font-semibold text-emerald-700">QURAN READER</p>
-        <h1 className="mt-2 text-3xl font-black">Read and memorize Quran</h1>
-
-        <div className="mt-6 grid gap-5 md:grid-cols-[270px_1fr]">
-          <aside className="rounded-2xl border bg-white p-4">
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search Surah"
-              className="w-full rounded-xl border p-3"
-            />
-            <div className="mt-3 max-h-[65vh] space-y-1 overflow-auto">
-              {filteredSurahs.map((surah) => (
-                <button
-                  key={surah.id}
-                  onClick={() => setSelected(surah.id)}
-                  className={`flex w-full justify-between rounded-xl p-3 text-left ${
-                    selected === surah.id
-                      ? "bg-emerald-900 text-white"
-                      : "hover:bg-emerald-50"
-                  }`}
-                >
-                  <span>
-                    {surah.id}. {surah.name_transliteration ?? surah.name_english}
-                    <small className="block">{surah.ayah_count} ayat</small>
-                  </span>
-                  <span className="arabic text-xl">{surah.name_arabic}</span>
-                </button>
-              ))}
-            </div>
-          </aside>
-
-          <section className="rounded-2xl border bg-white p-5">
-            <h2 className="text-xl font-bold">
-              {surahs.find((surah) => surah.id === selected)
-                ?.name_transliteration ?? "Surah"}
-            </h2>
-
-            {errorMessage && (
-              <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
-                {errorMessage} Quran text will not be filled from an unverified
-                source.
-              </p>
-            )}
-
-            {ayahs.length === 0 && !errorMessage && (
-              <p className="mt-4 text-sm text-slate-500">
-                Verified text for this Surah has not been imported yet.
-              </p>
-            )}
-
-            <div className="divide-y">
-              {ayahs.map((ayah) => (
-                <article key={ayah.id} className="py-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-emerald-700">
-                      Ayah {ayah.ayah_number} · Juz {ayah.juz_number}
-                    </span>
-                    <button
-                      onClick={() => void toggleBookmark(ayah.id)}
-                      className={
-                        bookmarks.includes(ayah.id)
-                          ? "text-amber-600"
-                          : "text-slate-400"
-                      }
-                      aria-label="Toggle bookmark"
-                    >
-                      {bookmarks.includes(ayah.id) ? "★" : "☆"}
-                    </button>
-                  </div>
-
-                  <p
-                    dir="rtl"
-                    className="arabic mt-3 text-right text-3xl leading-[2.2]"
-                  >
-                    {ayah.text_uthmani}
-                  </p>
-
-                  <select
-                    value={status[ayah.id] ?? "not_started"}
-                    onChange={(event) =>
-                      void updateProgress(ayah.id, event.target.value)
-                    }
-                    className="mt-3 rounded-lg border p-2 text-xs"
-                  >
-                    <option value="not_started">Not started</option>
-                    <option value="learning">Learning</option>
-                    <option value="memorized">Memorized</option>
-                    <option value="revision_needed">Needs revision</option>
-                  </select>
-                </article>
-              ))}
-            </div>
-
-            {message && (
-              <p role="status" className="mt-3 text-sm text-emerald-800">
-                {message}
-              </p>
-            )}
-          </section>
-        </div>
-      </div>
-    </Shell>
-  );
+type Surah={number:number,name:string,englishName:string,englishNameTranslation:string,numberOfAyahs:number,revelationType:string};
+type Ayah={numberInSurah:number,juz:number,text:string,english?:string,urdu?:string};
+type Edition={ayahs:Ayah[]};
+type ApiResponse={code:number,data:Edition[]};
+type Progress={surah_number:number,ayah_number:number,status:string};
+type Bookmark={surah_number:number,ayah_number:number};
+const API="https://api.alquran.cloud/v1";
+export default function Quran(){
+ const db=useMemo(()=>createClient(),[]);
+ const [surahs,setSurahs]=useState<Surah[]>([]),[ayahs,setAyahs]=useState<Ayah[]>([]);
+ const [selected,setSelected]=useState(1),[query,setQuery]=useState(""),[language,setLanguage]=useState<"ur"|"en">("ur");
+ const [progress,setProgress]=useState<Record<number,string>>({}),[bookmarks,setBookmarks]=useState<number[]>([]);
+ const [message,setMessage]=useState(""),[error,setError]=useState(""),[loading,setLoading]=useState(true),[userId,setUserId]=useState<string|null>(null);
+ useEffect(()=>{let live=true;(async()=>{try{const [s,u]=await Promise.all([fetch(API+"/surah"),db.auth.getUser()]);const sj=await s.json();if(!s.ok||sj.code!==200)throw new Error("Quran index could not be loaded.");if(live)setSurahs(sj.data??[]);if(live)setUserId(u.data.user?.id??null)}catch(e){if(live)setError(e instanceof Error?e.message:"Unable to load Quran.")}finally{if(live)setLoading(false)}})();return()=>{live=false}},[db]);
+ useEffect(()=>{let live=true;(async()=>{setLoading(true);setError("");try{const response=await fetch(API+`/surah/${selected}/editions/quran-uthmani,en.sahih,ur.jalandhry`);const json:ApiResponse=await response.json();if(!response.ok||json.code!==200||json.data?.length<3)throw new Error("Verified Quran text is temporarily unavailable. Please retry.");const [arabic,english,urdu]=json.data;const merged=arabic.ayahs.map((a,i)=>({...a,english:english.ayahs[i]?.text,urdu:urdu.ayahs[i]?.text}));if(live)setAyahs(merged);if(userId){const [p,b]=await Promise.all([db.from("user_ayah_progress").select("ayah_number,status").eq("user_id",userId).eq("surah_number",selected),db.from("user_bookmarks").select("ayah_number").eq("user_id",userId).eq("surah_number",selected)]);if(p.error)throw p.error;if(b.error)throw b.error;if(live){setProgress(Object.fromEntries((p.data??[]).map(x=>[x.ayah_number,x.status])));setBookmarks((b.data??[]).map(x=>x.ayah_number))}}else{if(live){setProgress({});setBookmarks([])}}}catch(e){if(live){setAyahs([]);setError(e instanceof Error?e.message:"Unable to load this Surah.")}}finally{if(live)setLoading(false)}})();return()=>{live=false}},[selected,userId,db]);
+ async function saveStatus(ayah:number,status:string){if(!userId){setMessage("Progress save karne ke liye pehle sign in karein.");return}const payload={user_id:userId,surah_number:selected,ayah_number:ayah,status,memorized_at:status==="memorized"?new Date().toISOString():null,updated_at:new Date().toISOString()};const {error}=await db.from("user_ayah_progress").upsert(payload,{onConflict:"user_id,surah_number,ayah_number"});if(error){setMessage(error.message);return}setProgress(v=>({...v,[ayah]:status}));setMessage("Hifz progress saved.");}
+ async function toggleBookmark(ayah:number){if(!userId){setMessage("Bookmark ke liye pehle sign in karein.");return}const exists=bookmarks.includes(ayah);const result=exists?await db.from("user_bookmarks").delete().eq("user_id",userId).eq("surah_number",selected).eq("ayah_number",ayah):await db.from("user_bookmarks").insert({user_id:userId,surah_number:selected,ayah_number:ayah});if(result.error){setMessage(result.error.message);return}setBookmarks(v=>exists?v.filter(x=>x!==ayah):[...v,ayah]);setMessage(exists?"Bookmark removed.":"Ayah bookmarked.");}
+ const filtered=surahs.filter(s=>(s.englishName+" "+s.englishNameTranslation+" "+s.name).toLowerCase().includes(query.toLowerCase()));
+ return <Shell><div className="mx-auto max-w-6xl px-5 py-8 md:px-10"><p className="text-sm font-semibold text-emerald-700">QURAN READER · 114 SURAHS</p><h1 className="mt-2 text-3xl font-black">Read, learn and revise</h1><p className="mt-2 text-sm text-slate-500">Arabic Uthmani text with Sahih International English and Jalandhry Urdu translations.</p>
+ <div className="mt-6 grid gap-5 md:grid-cols-[270px_1fr]"><aside className="rounded-2xl border bg-white p-4"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search Surah" className="control w-full rounded-xl p-3"/><div className="mt-3 max-h-[68vh] space-y-1 overflow-auto">{filtered.map(s=><button key={s.number} onClick={()=>setSelected(s.number)} className={`flex w-full justify-between rounded-xl p-3 text-left ${selected===s.number?"bg-emerald-900 text-white":"hover:bg-emerald-50"}`}><span>{s.number}. {s.englishName}<small className="block">{s.numberOfAyahs} ayat</small></span><span dir="rtl" className="arabic text-xl">{s.name}</span></button>)}</div></aside>
+ <section className="min-w-0 rounded-2xl border bg-white p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{surahs.find(s=>s.number===selected)?.englishName??"Surah"}</h2><p className="text-xs text-slate-500">{surahs.find(s=>s.number===selected)?.englishNameTranslation} · {ayahs.length} ayat</p></div><select value={language} onChange={e=>setLanguage(e.target.value as "ur"|"en")} className="control rounded-lg p-2 text-sm"><option value="ur">اردو ترجمہ</option><option value="en">English translation</option></select></div>
+ {loading&&<p className="py-12 text-center text-sm text-slate-500">Loading Quran…</p>}{error&&<div role="alert" className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{error}<button onClick={()=>setSelected(v=>v)} className="ml-2 underline">Retry</button></div>}
+ {!loading&&!error&&<div className="divide-y">{ayahs.map(a=><article key={a.numberInSurah} className="py-5"><div className="flex items-center justify-between"><span className="text-xs text-emerald-700">Ayah {a.numberInSurah} · Juz {a.juz}</span><button onClick={()=>void toggleBookmark(a.numberInSurah)} aria-label="Toggle bookmark" className={bookmarks.includes(a.numberInSurah)?"text-amber-600":"text-slate-400"}>{bookmarks.includes(a.numberInSurah)?"★":"☆"}</button></div><p dir="rtl" className="arabic mt-3 text-right text-3xl leading-[2.2]">{a.text}</p><p dir={language==="ur"?"rtl":"ltr"} className="mt-3 text-sm leading-7 text-slate-600">{language==="ur"?a.urdu:a.english}</p><select aria-label={`Hifz status for ayah ${a.numberInSurah}`} value={progress[a.numberInSurah]??"not_started"} onChange={e=>void saveStatus(a.numberInSurah,e.target.value)} className="control mt-3 rounded-lg p-2 text-xs"><option value="not_started">Not started</option><option value="learning">Learning</option><option value="memorized">Memorized</option><option value="revision_needed">Needs revision</option></select></article>)}</div>}
+ {message&&<p role="status" className="mt-3 text-sm text-emerald-800">{message}</p>}</section></div></div></Shell>
 }

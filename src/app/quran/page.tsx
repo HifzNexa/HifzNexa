@@ -1,4 +1,6 @@
 "use client";
+
+export const dynamic = "force-dynamic";
 import {useEffect,useState} from "react"; import {Shell} from "@/components/shell"; import {createClient} from "@/lib/supabase/client";
 type Surah={id:number;name_arabic:string;name_english:string;name_transliteration:string|null;ayah_count:number}; type Ayah={id:number;surah_id:number;ayah_number:number;juz_number:number;text_uthmani:string};
 export default function Quran(){const [surahs,S]=useState<Surah[]>([]);const [ayahs,A]=useState<Ayah[]>([]);const [selected,Q]=useState(1);const [query,F]=useState("");const [status,T]=useState<Record<number,string>>({});const [bookmarks,K]=useState<number[]>([]);const [msg,M]=useState("");const [err,E]=useState("");const db=createClient();

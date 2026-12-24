@@ -33,6 +33,7 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: /HifzNexa
           NEXT_PUBLIC_SUPABASE_URL: https://oxqhvoxvbzwetflohosi.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website

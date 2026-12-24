@@ -8,12 +8,12 @@ import {appPath} from "@/lib/site";
 import {BookOpen,Target,CalendarDays,Headphones,ArrowUpRight,Brain,ChartNoAxesCombined,Flame,BookmarkCheck,Sparkles,Mic,Activity,Search,GraduationCap,Clock3,ChevronRight} from "lucide-react";
 
 const cards=[
- {href:"/quran",title:"Quran Library",desc:"Read all 114 Surahs with Arabic, Urdu and English.",icon:BookOpen,tag:"READ"},
- {href:"/voice-coach",title:"Voice Hifz Lab",desc:"Practice recitation and review your saved sessions.",icon:Mic,tag:"PRACTICE"},
- {href:"/my-hifz",title:"My Memorization",desc:"Track memorized ayahs and your personal Hifz map.",icon:Target,tag:"TRACK"},
- {href:"/planner",title:"Smart Revision",desc:"Plan Sabaq, Sabqi and Manzil for today.",icon:CalendarDays,tag:"PLAN"},
- {href:"/audio",title:"Qari Audio Library",desc:"Listen, repeat and explore available recitations.",icon:Headphones,tag:"LISTEN"},
- {href:"/self-test",title:"Hifz Exam Mode",desc:"Test recall with focused personal practice.",icon:Brain,tag:"TEST"},
+ {href:"/quran",title:"Quran Library",desc:"Read all 114 Surahs with Arabic, Urdu and English.",icon:BookOpen,tag:"READ",art:"quran-library.svg"},
+ {href:"/voice-coach",title:"Voice Hifz Lab",desc:"Practice recitation and review your saved sessions.",icon:Mic,tag:"PRACTICE",art:"voice-lab.svg"},
+ {href:"/my-hifz",title:"My Memorization",desc:"Track memorized ayahs and your personal Hifz map.",icon:Target,tag:"TRACK",art:"hifz-progress.svg"},
+ {href:"/planner",title:"Smart Revision",desc:"Plan Sabaq, Sabqi and Manzil for today.",icon:CalendarDays,tag:"PLAN",art:"revision-plan.svg"},
+ {href:"/audio",title:"Qari Audio Library",desc:"Listen, repeat and explore available recitations.",icon:Headphones,tag:"LISTEN",art:"qari-audio.svg"},
+ {href:"/self-test",title:"Hifz Exam Mode",desc:"Test recall with focused personal practice.",icon:Brain,tag:"TEST",art:"exam-mode.svg"},
  {href:"/progress",title:"Progress & Milestones",desc:"See your activity, streaks and achievements.",icon:ChartNoAxesCombined,tag:"GROW"},
  {href:"/bookmarks",title:"Saved Ayahs",desc:"Return to bookmarked verses and private notes.",icon:BookmarkCheck,tag:"SAVE"},
  {href:"/hifz-health",title:"Hifz Memory Profile",desc:"Review weak ayahs and revision signals.",icon:Activity,tag:"REVIEW"},
@@ -70,7 +70,7 @@ export default function Dashboard(){
    </aside>
   </section>
   <section><div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="hn-eyebrow">YOUR PERSONAL TOOLKIT</p><h2 className="mt-1 text-xl font-black sm:text-2xl">Everything for your Hifz journey</h2></div><span className="text-xs text-slate-500">Made for your own Quran routine</span></div>
-   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{cards.map((c,i)=>{const I=c.icon;return <Link key={c.href} href={c.href} className="hn-feature-card group"><div className="flex items-start justify-between"><span className={"hn-feature-icon hn-feature-icon-"+(i%6)}><I size={21}/></span><span className="hn-feature-tag">{c.tag}</span></div><h3 className="mt-4 text-base font-black">{c.title}</h3><p className="mt-1 max-w-sm text-sm leading-6 text-slate-500">{c.desc}</p><div className="mt-4 flex items-center justify-between text-xs font-bold text-emerald-800 dark:text-emerald-200"><span>Open feature</span><ArrowUpRight size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"/></div></Link>})}</div>
+   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{cards.map((c,i)=>{const I=c.icon;return <Link key={c.href} href={c.href} className="hn-feature-card group relative overflow-hidden"><img src={appPath("/illustrations/"+c.art)} alt="" aria-hidden="true" className="hn-card-art pointer-events-none absolute right-2 top-2 h-20 w-28 object-contain sm:h-24 sm:w-32"/><div className="relative z-[1] flex items-start justify-between"><span className={"hn-feature-icon hn-feature-icon-"+(i%6)}><I size={21}/></span><span className="hn-feature-tag">{c.tag}</span></div><h3 className="relative z-[1] mt-4 text-base font-black">{c.title}</h3><p className="relative z-[1] mt-1 max-w-sm text-sm leading-6 text-slate-500">{c.desc}</p><div className="relative z-[1] mt-4 flex items-center justify-between text-xs font-bold text-emerald-800 dark:text-emerald-200"><span>Open feature</span><ArrowUpRight size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"/></div></Link>})}</div>
   </section>
  </div></Shell>;
 }

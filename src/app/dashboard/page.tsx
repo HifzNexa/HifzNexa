@@ -5,13 +5,14 @@ import type {LucideIcon} from "lucide-react";
 import {Shell} from "@/components/shell";
 import {createClient} from "@/lib/supabase/client";
 import {appPath} from "@/lib/site";
-import {BookOpen,Target,CalendarDays,Headphones,ArrowUpRight,Brain,ChartNoAxesCombined,Flame,BookmarkCheck,Sparkles} from "lucide-react";
+import {BookOpen,Target,CalendarDays,Headphones,ArrowUpRight,Brain,ChartNoAxesCombined,Flame,BookmarkCheck,Sparkles,Mic} from "lucide-react";
 
 const cards=[
  {href:"/quran",title:"Read Quran",desc:"All 114 Surahs with Urdu and English translations",icon:BookOpen},
  {href:"/my-hifz",title:"My Hifz",desc:"Review your memorization tracker",icon:Target},
  {href:"/planner",title:"Daily planner",desc:"Balance Sabaq, Sabqi and Manzil",icon:CalendarDays},
  {href:"/audio",title:"Listen & repeat",desc:"Recitation from available Qaris",icon:Headphones},
+ {href:"/voice-coach",title:"Voice Hifz Coach",desc:"Record recitation, review Arabic transcript and save practice results",icon:Mic},
  {href:"/self-test",title:"Test your Hifz",desc:"Practice active recall and record results",icon:Brain},
  {href:"/progress",title:"Progress report",desc:"See your revision activity and milestones",icon:ChartNoAxesCombined},
  {href:"/tools",title:"More Hifz tools",desc:"Smart revision, Juz tracker, journal and offline Quran",icon:Sparkles}

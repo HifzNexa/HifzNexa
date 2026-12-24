@@ -50,3 +50,13 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Notify installed HifzNexa users about this release
+        if: ${{ secrets.HIFZNEXA_PUSH_BROADCAST_SECRET != '' }}
+        continue-on-error: true
+        env:
+          PUSH_BROADCAST_SECRET: ${{ secrets.HIFZNEXA_PUSH_BROADCAST_SECRET }}
+        run: |
+          curl --fail --silent --show-error -X POST "https://oxqhvoxvbzwetflohosi.supabase.co/functions/v1/send-push-notification" \
+            -H "Content-Type: application/json" \
+            -H "x-push-secret: ${PUSH_BROADCAST_SECRET}" \
+            --data "{\"title\":\"HifzNexa update available\",\"body\":\"A new HifzNexa update is ready. Open the app to explore the latest improvements.\",\"url\":\"/HifzNexa/dashboard/\",\"tag\":\"hifznexa-release-${GITHUB_SHA}\"}"

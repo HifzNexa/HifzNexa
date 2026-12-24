@@ -88,9 +88,9 @@ export function PwaInstallPrompt() {
       return;
     }
 
-    const isAndroid = /Android/i.test(navigator.userAgent);
+    const androidDevice = /Android/i.test(navigator.userAgent);
     const isChrome = /Chrome\//i.test(navigator.userAgent) && !/Edg\//i.test(navigator.userAgent);
-    const isDesktop = !isAndroid && !/iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isDesktop = !androidDevice && !/iPhone|iPad|iPod/i.test(navigator.userAgent);
 
     if (androidDevice && isChrome) {
       setMessage("Chrome abhi direct install prompt provide nahi kar raha. Chrome menu (⋮) mein 'Install app' ya 'Add to Home screen' option check karein; option available hote hi yahan direct prompt khul jayega.");

@@ -53,3 +53,5 @@ button,a{-webkit-tap-highlight-color:transparent}
 .dark .hn-soft-link{background:#203c2e;color:#b9e2c5}
 .dark .hn-stat-green{background:#203c2e;color:#a5d8b4}.dark .hn-stat-gold{background:#3a3020;color:#e6c47e}.dark .hn-stat-rose{background:#3c2828;color:#e3a09a}.dark .hn-stat-violet{background:#30283f;color:#c1a9e7}
 @media(max-width:640px){.hn-hero{min-height:340px}.hn-hero>img{opacity:.46;object-position:68% center}.hn-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d382a 0%,#0d382aee 42%,#0d382a66 100%);z-index:0;pointer-events:none}}
+
+.hn-card-art{opacity:.88;transition:transform .25s,opacity .25s}.hn-feature-card:hover .hn-card-art{transform:translateY(-3px) scale(1.04);opacity:1}.dark .hn-card-art{filter:saturate(.85) brightness(.92)}

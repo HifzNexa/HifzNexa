@@ -14,7 +14,8 @@ const nav=[
  {href:"/self-test",label:"Self-test",ur:"آزمائش",ar:"اختبار",icon:Brain},
  {href:"/voice-coach",label:"Voice Coach",ur:"آواز",ar:"مدرب الصوت",icon:Mic},
  {href:"/audio",label:"Audio",ur:"تلاوت",ar:"التلاوة",icon:Headphones},
- {href:"/progress",label:"Progress",ur:"ترقی",ar:"التقدم",icon:ChartNoAxesCombined}
+ {href:"/progress",label:"Progress",ur:"ترقی",ar:"التقدم",icon:ChartNoAxesCombined},
+ {href:"/tools",label:"Hifz tools",ur:"حفظ ٹولز",ar:"أدوات الحفظ",icon:LayoutGrid}
 ];
 const mobileNav=[
  {href:"/dashboard",label:"Home",ur:"گھر",ar:"الرئيسية",icon:House},

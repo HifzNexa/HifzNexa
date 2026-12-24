@@ -31,7 +31,7 @@ export function Shell({children}:{children:React.ReactNode}){
   const savedTheme=localStorage.getItem("hifznexa-theme");
   const savedLang=localStorage.getItem("hifznexa-language");
   if(savedTheme==="dark"){setTheme("dark");document.documentElement.classList.add("dark")}
-  if(savedLang==="ur"||savedLang==="ar")setLang(savedLang);
+  if(savedLang==="ur"||savedLang==="ar"){setLang(savedLang);document.documentElement.lang=savedLang;document.documentElement.dir="rtl"}else{document.documentElement.lang="en";document.documentElement.dir="ltr"}
   const db=createClient();
   void db.auth.getUser().then(async ({data})=>{
    if(!data.user)return;
@@ -62,7 +62,7 @@ export function Shell({children}:{children:React.ReactNode}){
   return()=>{active=false;if(timer!==undefined)window.clearInterval(timer)};
  },[]);
  function toggleTheme(){const next=theme==="light"?"dark":"light";setTheme(next);localStorage.setItem("hifznexa-theme",next);document.documentElement.classList.toggle("dark",next==="dark")}
- function changeLanguage(value:string){setLang(value);localStorage.setItem("hifznexa-language",value)}
+ function changeLanguage(value:string){setLang(value);localStorage.setItem("hifznexa-language",value);document.documentElement.lang=value;document.documentElement.dir=value==="ur"||value==="ar"?"rtl":"ltr"}
  async function signOut(){await createClient().auth.signOut();window.location.href=appPath("/")}
  const label=(n:typeof nav[number])=>lang==="ur"?n.ur:lang==="ar"?n.ar:n.label;
  const mobileLabel=(n:typeof mobileNav[number])=>lang==="ur"?n.ur:lang==="ar"?n.ar:n.label;

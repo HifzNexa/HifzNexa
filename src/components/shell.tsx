@@ -4,7 +4,7 @@ import {usePathname} from "next/navigation";
 import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {appPath} from "@/lib/site";
-import {BookOpen,CalendarDays,ChartNoAxesCombined,House,BookmarkCheck,LogOut,Settings,Brain,Headphones,Moon,Sun,Languages,UserRound} from "lucide-react";
+import {BookOpen,CalendarDays,ChartNoAxesCombined,House,BookmarkCheck,LogOut,Settings,Brain,Headphones,Moon,Sun,Languages,UserRound,LayoutGrid} from "lucide-react";
 
 const nav=[
  {href:"/dashboard",label:"Home",ur:"صفحہ اول",ar:"الرئيسية",icon:House},

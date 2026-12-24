@@ -5,80 +5,73 @@ import type {LucideIcon} from "lucide-react";
 import {Shell} from "@/components/shell";
 import {createClient} from "@/lib/supabase/client";
 import {appPath} from "@/lib/site";
-import {BookOpen,Target,CalendarDays,Headphones,ArrowUpRight,Brain,ChartNoAxesCombined,Flame,BookmarkCheck,Sparkles,Mic,Activity,Search,GraduationCap} from "lucide-react";
+import {BookOpen,Target,CalendarDays,Headphones,ArrowUpRight,Brain,ChartNoAxesCombined,Flame,BookmarkCheck,Sparkles,Mic,Activity,Search,GraduationCap,Clock3,ChevronRight} from "lucide-react";
 
 const cards=[
- {href:"/quran",title:"Read Quran",desc:"All 114 Surahs with Urdu and English translations",icon:BookOpen},
- {href:"/bookmarks",title:"Quran bookmarks",desc:"Saved ayahs and private revision notes",icon:BookmarkCheck},
- {href:"/my-hifz",title:"My Hifz",desc:"Review your memorization tracker",icon:Target},
- {href:"/planner",title:"Daily planner",desc:"Balance Sabaq, Sabqi and Manzil",icon:CalendarDays},
- {href:"/audio",title:"Listen & repeat",desc:"Recitation from available Qaris",icon:Headphones},
- {href:"/voice-coach",title:"Voice Hifz Coach",desc:"Record recitation, review Arabic transcript and save practice results",icon:Mic},
- {href:"/self-test",title:"Test your Hifz",desc:"Practice active recall and record results",icon:Brain},
- {href:"/progress",title:"Progress report",desc:"See your revision activity and milestones",icon:ChartNoAxesCombined},
- {href:"/tools",title:"More Hifz tools",desc:"Smart revision, Juz tracker, journal and offline Quran",icon:Sparkles},
- {href:"/hifz-health",title:"Hifz Health",desc:"Estimate recall strength and see ayahs due for revision",icon:Activity}
- ,{href:"/mutashabihat",title:"Similar Ayahs",desc:"Compare mutashabih verses and strengthen precise recall",icon:Search}
- ,{href:"/learning",title:"Tajweed & Makharij",desc:"Study recitation foundations and guided learning lessons",icon:GraduationCap}
+ {href:"/quran",title:"Quran Library",desc:"Read all 114 Surahs with Arabic, Urdu and English.",icon:BookOpen,tag:"READ"},
+ {href:"/voice-coach",title:"Voice Hifz Lab",desc:"Practice recitation and review your saved sessions.",icon:Mic,tag:"PRACTICE"},
+ {href:"/my-hifz",title:"My Memorization",desc:"Track memorized ayahs and your personal Hifz map.",icon:Target,tag:"TRACK"},
+ {href:"/planner",title:"Smart Revision",desc:"Plan Sabaq, Sabqi and Manzil for today.",icon:CalendarDays,tag:"PLAN"},
+ {href:"/audio",title:"Qari Audio Library",desc:"Listen, repeat and explore available recitations.",icon:Headphones,tag:"LISTEN"},
+ {href:"/self-test",title:"Hifz Exam Mode",desc:"Test recall with focused personal practice.",icon:Brain,tag:"TEST"},
+ {href:"/progress",title:"Progress & Milestones",desc:"See your activity, streaks and achievements.",icon:ChartNoAxesCombined,tag:"GROW"},
+ {href:"/bookmarks",title:"Saved Ayahs",desc:"Return to bookmarked verses and private notes.",icon:BookmarkCheck,tag:"SAVE"},
+ {href:"/hifz-health",title:"Hifz Memory Profile",desc:"Review weak ayahs and revision signals.",icon:Activity,tag:"REVIEW"},
+ {href:"/mutashabihat",title:"Similar Ayahs",desc:"Compare verses that need extra attention.",icon:Search,tag:"FOCUS"},
+ {href:"/learning",title:"Tajweed Learning",desc:"Explore recitation foundations and lessons.",icon:GraduationCap,tag:"LEARN"},
+ {href:"/tools",title:"Personal Hifz Tools",desc:"Journal, Juz tracker and offline resources.",icon:Sparkles,tag:"TOOLS"}
 ];
 type Revision={revised_at:string};
 function dateKey(d:Date){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 export default function Dashboard(){
- const [name,setName]=useState("");
- const [count,setCount]=useState(0);
- const [tracked,setTracked]=useState(0);
- const [target,setTarget]=useState(5);
- const [sabqi,setSabqi]=useState(10);
- const [manzil,setManzil]=useState(1);
- const [revisionCount,setRevisionCount]=useState(0);
- const [streak,setStreak]=useState(0);
- const [loading,setLoading]=useState(true);
- const [error,setError]=useState("");
- useEffect(()=>{
-  let live=true;
-  (async()=>{
-   try{
-    const db=createClient();const {data:{user}}=await db.auth.getUser();
-    if(!user){window.location.replace(appPath("/login/"));return}
-    const todayKey=dateKey(new Date());
-    const [p,memorized,all,plan,settings,revisions]=await Promise.all([
-     db.from("profiles").select("display_name").eq("id",user.id).maybeSingle(),
-     db.from("user_ayah_progress").select("*",{count:"exact",head:true}).eq("user_id",user.id).eq("status","memorized"),
-     db.from("user_ayah_progress").select("*",{count:"exact",head:true}).eq("user_id",user.id),
-     db.from("daily_plans").select("new_ayat_target,sabqi_target,manzil_pages_target").eq("user_id",user.id).eq("plan_date",todayKey).maybeSingle(),
-     db.from("user_settings").select("daily_new_ayah_target,daily_revision_target").eq("user_id",user.id).maybeSingle(),
-     db.from("user_revision_records").select("revised_at").eq("user_id",user.id).gte("revised_at",new Date(Date.now()-30*86400000).toISOString()).order("revised_at",{ascending:false})
-    ]);
-    for(const x of [p,memorized,all,plan,settings,revisions])if(x.error)throw x.error;
-    const days=new Set((revisions.data??[]).map((r:Revision)=>dateKey(new Date(r.revised_at))));
-    let run=0;const cursor=new Date();
-    if(!days.has(dateKey(cursor)))cursor.setDate(cursor.getDate()-1);
-    while(days.has(dateKey(cursor))&&run<30){run++;cursor.setDate(cursor.getDate()-1)}
-    if(live){setName(p.data?.display_name??"");setCount(memorized.count??0);setTracked(all.count??0);setTarget(plan.data?.new_ayat_target??settings.data?.daily_new_ayah_target??5);setSabqi(plan.data?.sabqi_target??settings.data?.daily_revision_target??10);setManzil(plan.data?.manzil_pages_target??1);setRevisionCount((revisions.data??[]).filter((r:Revision)=>dateKey(new Date(r.revised_at))===todayKey).length);setStreak(run)}
-   }catch(e){if(live)setError(e instanceof Error?e.message:"Could not load your dashboard.")}
-   finally{if(live)setLoading(false)}
-  })();
-  return()=>{live=false};
- },[]);
+ const [name,setName]=useState("");const [count,setCount]=useState(0);const [tracked,setTracked]=useState(0);
+ const [target,setTarget]=useState(5);const [sabqi,setSabqi]=useState(10);const [manzil,setManzil]=useState(1);
+ const [revisionCount,setRevisionCount]=useState(0);const [streak,setStreak]=useState(0);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
+ useEffect(()=>{let live=true;(async()=>{try{const db=createClient();const {data:{user}}=await db.auth.getUser();if(!user){window.location.replace(appPath("/login/"));return}
+ const todayKey=dateKey(new Date());const [p,memorized,all,plan,settings,revisions]=await Promise.all([
+ db.from("profiles").select("display_name").eq("id",user.id).maybeSingle(),
+ db.from("user_ayah_progress").select("*",{count:"exact",head:true}).eq("user_id",user.id).eq("status","memorized"),
+ db.from("user_ayah_progress").select("*",{count:"exact",head:true}).eq("user_id",user.id),
+ db.from("daily_plans").select("new_ayat_target,sabqi_target,manzil_pages_target").eq("user_id",user.id).eq("plan_date",todayKey).maybeSingle(),
+ db.from("user_settings").select("daily_new_ayah_target,daily_revision_target").eq("user_id",user.id).maybeSingle(),
+ db.from("user_revision_records").select("revised_at").eq("user_id",user.id).gte("revised_at",new Date(Date.now()-30*86400000).toISOString()).order("revised_at",{ascending:false})]);
+ for(const x of [p,memorized,all,plan,settings,revisions])if(x.error)throw x.error;
+ const days=new Set((revisions.data??[]).map((r:Revision)=>dateKey(new Date(r.revised_at))));let run=0;const cursor=new Date();if(!days.has(dateKey(cursor)))cursor.setDate(cursor.getDate()-1);while(days.has(dateKey(cursor))&&run<30){run++;cursor.setDate(cursor.getDate()-1)}
+ if(live){setName(p.data?.display_name??"");setCount(memorized.count??0);setTracked(all.count??0);setTarget(plan.data?.new_ayat_target??settings.data?.daily_new_ayah_target??5);setSabqi(plan.data?.sabqi_target??settings.data?.daily_revision_target??10);setManzil(plan.data?.manzil_pages_target??1);setRevisionCount((revisions.data??[]).filter((r:Revision)=>dateKey(new Date(r.revised_at))===todayKey).length);setStreak(run)}
+ }catch(e){if(live)setError(e instanceof Error?e.message:"Could not load your dashboard.")}finally{if(live)setLoading(false)}})();return()=>{live=false}},[]);
  const pct=tracked?Math.round(count/tracked*100):0;
- return <Shell><div className="mx-auto max-w-6xl px-5 py-7 md:px-10 md:py-10">
-  <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-black tracking-[.2em] text-emerald-700">YOUR QURAN JOURNEY</p><h1 className="mt-2 text-3xl font-black text-emerald-950 md:text-4xl">Assalamu Alaikum{name?", "+name:""}</h1><p className="mt-2 text-sm text-slate-500">Small, steady steps make a beautiful habit.</p></div><Link href="/planner" className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2.5 text-sm font-bold text-emerald-900"><CalendarDays size={16}/> Today&apos;s plan</Link></div>
-  {error&&<p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
-  <section className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-   <Stat icon={BookmarkCheck} label="Ayahs memorized" value={loading?"…":String(count)} note="Marked as memorized"/>
-   <Stat icon={Target} label="Daily new target" value={loading?"…":String(target)} note="Sabaq ayahs"/>
-   <Stat icon={Flame} label="Revision streak" value={loading?"…":String(streak)+" days"} note="Based on recorded revision"/>
-   <Stat icon={Sparkles} label="Today's revisions" value={loading?"…":String(revisionCount)} note="Sessions recorded today"/>
+ return <Shell><div className="mx-auto max-w-[1400px] space-y-7 px-4 py-5 sm:px-6 md:px-9 md:py-8">
+  <section className="hn-hero relative isolate overflow-hidden rounded-[30px] p-6 text-white shadow-2xl shadow-emerald-950/15 sm:p-8 lg:p-10">
+   <img src={appPath("/illustrations/quran-mosque-hero.svg")} alt="Illustration of a mosque beneath a crescent moon and an open Quran" className="pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover object-center sm:w-[72%] sm:object-contain sm:object-right" />
+   <div className="relative z-[1] max-w-xl"><p className="text-[10px] font-black tracking-[.24em] text-amber-200 sm:text-xs">YOUR PERSONAL QURAN JOURNEY</p>
+    <h1 className="mt-3 text-3xl font-black leading-tight sm:text-4xl lg:text-5xl">Assalamu Alaikum{name?", "+name:""}<br/><span className="hn-hero-gold">Keep your Hifz close.</span></h1>
+    <p className="mt-3 max-w-md text-sm leading-6 text-emerald-50/80 sm:text-base">A calm space for your Quran reading, memorization and daily revision—one ayah at a time.</p>
+    <div className="mt-6 flex flex-wrap gap-3"><Link href="/quran" className="hn-primary-cta"><BookOpen size={17}/> Open Quran <ArrowUpRight size={16}/></Link><Link href="/voice-coach" className="hn-glass-cta"><Mic size={17}/> Voice practice</Link></div>
+   </div>
+   <div className="pointer-events-none absolute -bottom-16 left-[40%] h-48 w-48 rounded-full border border-amber-200/10"/><div className="pointer-events-none absolute -bottom-24 left-[37%] h-64 w-64 rounded-full border border-amber-200/10"/>
   </section>
-  <section className="mt-7 overflow-hidden rounded-3xl bg-[#123b2d] p-6 text-white shadow-xl shadow-emerald-950/10 md:p-8">
-   <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold tracking-[.18em] text-emerald-200">YOUR DAILY INTENTION</p><h2 className="mt-2 text-2xl font-black">A little, consistently.</h2><p className="mt-2 max-w-lg text-sm leading-6 text-emerald-100/75">Keep new memorization and revision balanced. Adjust your daily plan whenever your routine changes.</p></div><div className="rounded-2xl bg-white/10 p-3 text-amber-200"><BookOpen size={26}/></div></div>
-   <div className="mt-6 grid grid-cols-3 gap-3">{[["Sabaq",target,"new ayahs"],["Sabqi",sabqi,"revision ayahs"],["Manzil",manzil,"pages"]].map(([label,value,unit])=><div key={String(label)} className="rounded-2xl border border-white/10 bg-white/[.08] p-4"><p className="text-xs font-semibold text-emerald-200">{label}</p><p className="mt-1 text-3xl font-black">{loading?"…":value}</p><p className="text-[11px] text-emerald-100/60">{unit}</p></div>)}</div>
-   <Link href="/planner" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#f3e7c4] px-4 py-3 text-sm font-bold text-emerald-950">Open daily planner <ArrowUpRight size={16}/></Link>
+  {error&&<p role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
+  <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+   <Stat icon={BookmarkCheck} label="Ayahs memorized" value={loading?"…":String(count)} note="Marked in your Hifz tracker" tone="green"/>
+   <Stat icon={Target} label="Today's Sabaq" value={loading?"…":String(target)} note="New ayahs planned" tone="gold"/>
+   <Stat icon={Flame} label="Revision streak" value={loading?"…":String(streak)+" days"} note="Based on saved revision" tone="rose"/>
+   <Stat icon={Sparkles} label="Today's revisions" value={loading?"…":String(revisionCount)} note="Practice records today" tone="violet"/>
   </section>
-  <section className="mt-7 grid gap-4 md:grid-cols-[1fr_300px]">
-   <div><div className="flex items-center justify-between"><h2 className="text-xl font-black text-emerald-950">Your Hifz tools</h2><Link href="/progress" className="text-xs font-bold text-emerald-800">View progress</Link></div><div className="mt-4 grid gap-3 sm:grid-cols-2">{cards.map(c=>{const I=c.icon;return <Link key={c.href} href={c.href} className="group rounded-2xl border bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg"><div className="flex items-center justify-between"><span className="rounded-xl bg-emerald-50 p-3 text-emerald-800"><I size={21}/></span><ArrowUpRight size={17} className="text-slate-400 transition group-hover:text-emerald-800"/></div><h3 className="mt-4 font-bold text-emerald-950">{c.title}</h3><p className="mt-1 text-sm leading-6 text-slate-500">{c.desc}</p></Link>})}</div></div>
-   <aside className="rounded-2xl border bg-white p-5"><h2 className="font-bold text-emerald-950">Your tracked progress</h2><p className="mt-1 text-xs text-slate-500">Memorized among ayahs you have marked</p><div className="relative mx-auto mt-5 grid h-36 w-36 place-items-center rounded-full" style={{background:`conic-gradient(#176448 ${loading?0:pct}%, #e4eee6 0)`}}><div className="grid h-28 w-28 place-items-center rounded-full bg-white"><div className="text-center"><p className="text-3xl font-black text-emerald-950">{loading?"…":pct+"%"}</p><p className="text-[10px] text-slate-500">tracked</p></div></div></div><p className="mt-4 text-center text-sm text-slate-600">{loading?"Loading…":count+" memorized / "+tracked+" tracked"}</p><p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">This is your tracked-ayah progress, not a percentage of the entire Quran.</p><Link href="/my-hifz" className="mt-4 block rounded-xl border p-3 text-center text-sm font-bold text-emerald-900">Open My Hifz</Link></aside>
+  <section className="grid gap-5 xl:grid-cols-[1.45fr_.85fr]">
+   <div className="hn-panel overflow-hidden p-5 sm:p-7">
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="hn-eyebrow">YOUR DAILY ROUTINE</p><h2 className="mt-1 text-xl font-black sm:text-2xl">A little, consistently.</h2><p className="mt-1 text-sm text-slate-500">Keep new memorization and revision in balance.</p></div><Link href="/planner" className="hn-soft-link">Edit plan <ChevronRight size={15}/></Link></div>
+    <div className="mt-6 grid grid-cols-3 gap-3">{[["Sabaq",target,"new ayahs","01"],["Sabqi",sabqi,"revision ayahs","02"],["Manzil",manzil,"pages","03"]].map(([label,value,unit,no])=><div key={String(label)} className="hn-routine-card"><span className="hn-routine-number">{no}</span><p className="mt-4 text-xs font-bold text-slate-500">{label}</p><p className="mt-1 text-3xl font-black tracking-tight">{loading?"…":value}</p><p className="mt-1 text-[11px] text-slate-500">{unit}</p></div>)}</div>
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-50/80 p-4 dark:bg-emerald-950/30"><div className="flex items-center gap-3"><span className="rounded-xl bg-white p-2.5 text-emerald-800 shadow-sm dark:bg-emerald-900 dark:text-emerald-100"><Clock3 size={19}/></span><div><p className="text-sm font-bold">Make time for revision</p><p className="text-xs text-slate-500">Your daily plan is ready when you are.</p></div></div><Link href="/planner" className="text-sm font-black text-emerald-800 dark:text-emerald-200">Start now <ArrowUpRight className="inline" size={15}/></Link></div>
+   </div>
+   <aside className="hn-panel p-5 sm:p-7"><p className="hn-eyebrow">YOUR HIFZ SNAPSHOT</p><h2 className="mt-1 text-xl font-black">Tracked progress</h2><p className="mt-1 text-xs text-slate-500">Memorized among ayahs you have marked.</p>
+    <div className="hn-progress-ring mx-auto mt-6 grid h-40 w-40 place-items-center rounded-full" style={{"--progress":loading?0:pct} as React.CSSProperties}><div className="grid h-[124px] w-[124px] place-items-center rounded-full bg-[var(--surface)]"><div className="text-center"><p className="text-3xl font-black">{loading?"…":pct+"%"}</p><p className="text-[10px] text-slate-500">tracked</p></div></div></div>
+    <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-300">{loading?"Loading…":count+" memorized / "+tracked+" tracked"}</p><p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">This reflects your tracked ayahs, not a percentage of the entire Quran.</p>
+    <Link href="/my-hifz" className="hn-outline-cta mt-4 w-full">Open My Hifz <ArrowUpRight size={15}/></Link>
+   </aside>
+  </section>
+  <section><div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="hn-eyebrow">YOUR PERSONAL TOOLKIT</p><h2 className="mt-1 text-xl font-black sm:text-2xl">Everything for your Hifz journey</h2></div><span className="text-xs text-slate-500">Made for your own Quran routine</span></div>
+   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{cards.map((c,i)=>{const I=c.icon;return <Link key={c.href} href={c.href} className="hn-feature-card group"><div className="flex items-start justify-between"><span className={"hn-feature-icon hn-feature-icon-"+(i%6)}><I size={21}/></span><span className="hn-feature-tag">{c.tag}</span></div><h3 className="mt-4 text-base font-black">{c.title}</h3><p className="mt-1 max-w-sm text-sm leading-6 text-slate-500">{c.desc}</p><div className="mt-4 flex items-center justify-between text-xs font-bold text-emerald-800 dark:text-emerald-200"><span>Open feature</span><ArrowUpRight size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"/></div></Link>})}</div>
   </section>
  </div></Shell>;
 }
-function Stat({icon:Icon,label,value,note}:{icon:LucideIcon;label:string;value:string;note:string}){return <div className="rounded-2xl border bg-white p-5"><span className="inline-flex rounded-xl bg-emerald-50 p-2.5 text-emerald-800"><Icon size={18}/></span><p className="mt-3 text-xs font-semibold text-slate-500">{label}</p><p className="mt-1 text-2xl font-black text-emerald-950">{value}</p><p className="mt-1 text-[11px] text-slate-400">{note}</p></div>}
+function Stat({icon:Icon,label,value,note,tone}:{icon:LucideIcon;label:string;value:string;note:string;tone:string}){return <div className="hn-stat-card"><span className={"hn-stat-icon hn-stat-"+tone}><Icon size={19}/></span><div className="min-w-0"><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-1 text-2xl font-black tracking-tight">{value}</p><p className="mt-1 truncate text-[11px] text-slate-400">{note}</p></div></div>}

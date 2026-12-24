@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Smartphone, X } from "lucide-react";
+import { Download, Smartphone, X, CheckCircle2 } from "lucide-react";
 import { appPath } from "@/lib/site";
 
 type InstallPromptEvent = Event & {
@@ -13,6 +13,7 @@ export function PwaInstallPrompt() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
   const [installed, setInstalled] = useState(false);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
@@ -21,67 +22,88 @@ export function PwaInstallPrompt() {
         .catch(() => undefined);
     }
 
+    const standaloneQuery = window.matchMedia("(display-mode: standalone)");
     const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
+      standaloneQuery.matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    let dismissed = false;
-    let alreadyInstalled = isStandalone;
 
-    try {
-      dismissed = localStorage.getItem("hifznexa-install-dismissed") === "yes";
-    } catch {
-      // Storage can be unavailable in private browsing.
-    }
-
-    if (alreadyInstalled) {
+    if (isStandalone) {
       setInstalled(true);
       return;
     }
-    if (dismissed) return;
+
+    // Always expose the install action. The native prompt event may arrive later.
+    setVisible(true);
 
     const onBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as InstallPromptEvent);
       setVisible(true);
+      setMessage("");
     };
 
     const onInstalled = () => {
       setInstalled(true);
       setVisible(false);
       setInstallPrompt(null);
+      setMessage("");
     };
 
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
     window.addEventListener("appinstalled", onInstalled);
 
+    const onDisplayModeChange = () => {
+      if (standaloneQuery.matches) {
+        setInstalled(true);
+        setVisible(false);
+      }
+    };
+    standaloneQuery.addEventListener?.("change", onDisplayModeChange);
+
     return () => {
       window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
       window.removeEventListener("appinstalled", onInstalled);
+      standaloneQuery.removeEventListener?.("change", onDisplayModeChange);
     };
   }, []);
 
   async function install() {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-    if (choice.outcome === "accepted") setVisible(false);
-    setInstallPrompt(null);
-  }
+    if (installPrompt) {
+      try {
+        await installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          setVisible(false);
+          setInstalled(true);
+        } else {
+          setMessage("Installation cancel ho gayi. Jab chahein dobara Install dabayein.");
+        }
+      } catch {
+        setMessage("Chrome ka install prompt abhi available nahi. Page ko Chrome mein khol kar kuch dair baad dobara try karein.");
+      } finally {
+        setInstallPrompt(null);
+      }
+      return;
+    }
 
-  function dismiss() {
-    setVisible(false);
-    try {
-      localStorage.setItem("hifznexa-install-dismissed", "yes");
-    } catch {
-      // The banner is hidden for this session even without storage.
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const isChrome = /Chrome\//i.test(navigator.userAgent) && !/Edg\//i.test(navigator.userAgent);
+    const isDesktop = !isAndroid && !/iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (isAndroid && isChrome) {
+      setMessage("Chrome abhi direct install prompt provide nahi kar raha. Chrome menu (⋮) mein 'Install app' ya 'Add to Home screen' option check karein; option available hote hi yahan direct prompt khul jayega.");
+    } else if (isDesktop) {
+      setMessage("Is browser mein install prompt abhi available nahi. Chrome/Edge ke address bar mein install icon aaye to us par click karein.");
+    } else {
+      setMessage("Is browser mein app installation prompt available nahi.");
     }
   }
 
-  if (!visible || installed || !installPrompt) return null;
+  if (!visible || installed) return null;
 
   return (
     <aside
-      className="mx-3 mt-3 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-950 shadow-sm dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-50 md:mx-8"
+      className="mx-3 mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-950 shadow-sm dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-50 md:mx-8"
       aria-label="Install HifzNexa"
     >
       <span className="rounded-xl bg-emerald-800 p-2 text-white">
@@ -90,19 +112,20 @@ export function PwaInstallPrompt() {
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold">HifzNexa App install karein</p>
         <p className="mt-0.5 text-xs opacity-80">
-          Mobile ya laptop par app ko apni app ki tarah kholein.
+          Android mobile ya laptop par HifzNexa ko app ki tarah install karein.
         </p>
+        {message && <p role="status" className="mt-2 text-xs font-medium">{message}</p>}
       </div>
       <button
         onClick={() => void install()}
-        className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-800 px-3 py-2 text-xs font-bold text-white"
+        className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900"
       >
-        <Download size={14} />
-        Install
+        {installed ? <CheckCircle2 size={16} /> : <Download size={16} />}
+        Install App
       </button>
       <button
-        onClick={dismiss}
-        aria-label="Dismiss install suggestion"
+        onClick={() => setVisible(false)}
+        aria-label="Close install suggestion"
         className="rounded-lg p-1 opacity-60"
       >
         <X size={16} />

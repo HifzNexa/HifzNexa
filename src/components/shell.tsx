@@ -39,6 +39,7 @@ export function Shell({children}:{children:React.ReactNode}){
    if(profile?.display_name)setDisplayName(profile.display_name);
   }).catch(()=>undefined);
  },[]);
+ useEffect(()=>{if("serviceWorker" in navigator){void navigator.serviceWorker.register(appPath("/sw.js"),{scope:appPath("/")}).catch(()=>undefined)}},[]);
  useEffect(()=>{
   let timer:number|undefined;let active=true;
   (async()=>{

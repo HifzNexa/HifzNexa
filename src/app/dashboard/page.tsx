@@ -9,6 +9,7 @@ import {BookOpen,Target,CalendarDays,Headphones,ArrowUpRight,Brain,ChartNoAxesCo
 
 const cards=[
  {href:"/quran",title:"Read Quran",desc:"All 114 Surahs with Urdu and English translations",icon:BookOpen},
+ {href:"/bookmarks",title:"Quran bookmarks",desc:"Saved ayahs and private revision notes",icon:BookmarkCheck},
  {href:"/my-hifz",title:"My Hifz",desc:"Review your memorization tracker",icon:Target},
  {href:"/planner",title:"Daily planner",desc:"Balance Sabaq, Sabqi and Manzil",icon:CalendarDays},
  {href:"/audio",title:"Listen & repeat",desc:"Recitation from available Qaris",icon:Headphones},

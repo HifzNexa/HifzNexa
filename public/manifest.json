@@ -2,6 +2,8 @@
   "name": "HifzNexa",
   "short_name": "HifzNexa",
   "description": "A free personal Quran memorization and revision companion",
+  "categories": ["education", "lifestyle"],
+  "prefer_related_applications": false,
   "start_url": "./dashboard/",
   "scope": "./",
   "display": "standalone",

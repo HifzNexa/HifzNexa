@@ -13,7 +13,7 @@ const cards=[
  {href:"/planner",title:"Daily planner",desc:"Balance Sabaq, Sabqi and Manzil",icon:CalendarDays},
  {href:"/audio",title:"Listen & repeat",desc:"Recitation from available Qaris",icon:Headphones},
  {href:"/self-test",title:"Test your Hifz",desc:"Practice active recall and record results",icon:Brain},
- {href:"/progress",title:"Progress report",desc:"See your revision activity and milestones",icon:ChartNoAxesCombined}
+ {href:"/progress",title:"Progress report",desc:"See your revision activity and milestones",icon:ChartNoAxesCombined},\n {href:"/tools",title:"More Hifz tools",desc:"Smart revision, Juz tracker, journal and offline Quran",icon:Sparkles}
 ];
 type Revision={revised_at:string};
 function dateKey(d:Date){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}

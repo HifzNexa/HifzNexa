@@ -10,7 +10,27 @@ type Recitation={code:string;style?:string;riwayahs?:Riwayah[];coverage?:{comple
 type Timing=[number,number,number];
 async function json<T>(url:string):Promise<T>{const r=await fetch(url,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error(r.status===404?"Is Qari ki is Surah ki recording available nahi.":`Audio service error (${r.status}). Dobara try karein.`);return r.json() as Promise<T>}
 function name(r:Reciter){return r.name_latin||r.name||r.code}
-const FEATURED_QARIS=[{label:"Mishary Alafasy",terms:["mishary","alafasy","afasy","مشاري"]},{label:"Abdul Basit",terms:["abdul basit","abdulbasit","عبد الباسط"]},{label:"Mahmoud Al-Husary",terms:["husary","husari","حصري"]},{label:"Mohamed Siddiq Al-Minshawi",terms:["minshawi","minshawy","منشاوي"]},{label:"Abdul Rahman Al-Sudais",terms:["sudais","السديس"]}];
+const FEATURED_QARIS=[
+ {label:"Mishary Alafasy",terms:["mishary","alafasy","afasy","مشاري"]},
+ {label:"Abdul Basit",terms:["abdul basit","abdulbasit","عبد الباسط"]},
+ {label:"Mahmoud Al-Husary",terms:["husary","husari","حصري"]},
+ {label:"Mohamed Siddiq Al-Minshawi",terms:["minshawi","minshawy","منشاوي"]},
+ {label:"Abdul Rahman Al-Sudais",terms:["sudais","السديس"]},
+ {label:"Saad Al-Ghamdi",terms:["saad al ghamdi","saad al-ghamdi","saad alghamdi","الغامدي"]},
+ {label:"Maher Al-Muaiqly",terms:["maher al muaiqly","maher al-mueaqly","muaiqly","المعيقلي"]},
+ {label:"Yasser Al-Dosari",terms:["yasser al dosari","yasser al-dosary","aldosari","الدوسري"]},
+ {label:"Ahmed Al-Ajmi",terms:["ahmed al ajmi","ahmad al ajmi","ajmi","العجمي"]},
+ {label:"Abu Bakr Al-Shatri",terms:["abu bakr al shatri","abu bakr alshatri","shatri","الشاطري"]},
+ {label:"Hani Ar-Rifai",terms:["hani ar rifai","hani al rifai","rifai","الرفاعي"]},
+ {label:"Nasser Al-Qatami",terms:["nasser al qatami","nasser alqatami","qatami","القحطاني"]},
+ {label:"Bandar Baleela",terms:["bandar baleela","bandar balilah","baleela","بليلة"]},
+ {label:"Abdullah Al-Juhany",terms:["abdullah al juhany","abdullah awad al juhany","juhany","الجهني"]},
+ {label:"Ali Jaber",terms:["ali jaber","ali jabir","علي جابر"]},
+ {label:"Fares Abbad",terms:["fares abbad","faris abbad","عباد"]},
+ {label:"Salah Bukhatir",terms:["salah bukhatir","bukhatir","بخاطر"]},
+ {label:"Muhammad Ayyub",terms:["muhammad ayyub","muhammed ayub","muhammad ayoub","أيوب"]},
+ {label:"Ibrahim Al-Akhdar",terms:["ibrahim al akhdar","al akhdar","الأخضر"]}
+];
 export default function AudioPage(){
  const [reciters,setReciters]=useState<Reciter[]>([]),[recitations,setRecitations]=useState<Recitation[]>([]);
  const [reciter,setReciter]=useState(""),[recitation,setRecitation]=useState(""),[surah,setSurah]=useState(1);

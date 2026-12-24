@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import Link from "next/link";
 import {Shell} from "@/components/shell";
 import {createClient} from "@/lib/supabase/client";
 type Item={surah_number:number;ayah_number:number;text:string;surahName:string};

@@ -99,13 +99,19 @@ export default function Settings(){
   finally{setPushBusy(false)}
  }
  async function exportData(){
+  if(!userId)throw new Error("Please sign in before exporting your backup.");
   const db=createClient();
   const tables=["user_ayah_progress","user_bookmarks","user_revision_records","daily_plans","user_hifz_journal"];
-  const results=await Promise.all(tables.map(async table=>{const {data,error}=await db.from(table).select("*").eq("user_id",userId);if(error)throw error;return [table,data??[]] as const}));
-  const payload={exportedAt:new Date().toISOString(),product:"HifzNexa",data:Object.fromEntries(results)};
+  const [results,profileResult,settingsResult]=await Promise.all([
+   Promise.all(tables.map(async table=>{const {data,error}=await db.from(table).select("*").eq("user_id",userId);if(error)throw error;return [table,data??[]] as const})),
+   db.from("profiles").select("display_name,preferred_language").eq("id",userId).maybeSingle(),
+   db.from("user_settings").select("daily_new_ayah_target,daily_revision_target,theme,reminder_enabled,reminder_time").eq("user_id",userId).maybeSingle()
+  ]);
+  if(profileResult.error)throw profileResult.error;if(settingsResult.error)throw settingsResult.error;
+  const payload={format:"hifznexa-backup",version:1,product:"HifzNexa",exportedAt:new Date().toISOString(),data:{...Object.fromEntries(results),profiles:profileResult.data?[profileResult.data]:[],user_settings:settingsResult.data?[settingsResult.data]:[]}};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="hifznexa-backup.json";a.click();URL.revokeObjectURL(url);
-  setMsg("Your Hifz data backup has been prepared.");
+  setMsg("Your Hifz data backup, profile and settings have been prepared.");
  }
  async function restoreData(file:File){
   if(file.size>10*1024*1024)throw new Error("Backup file is larger than 10 MB.");

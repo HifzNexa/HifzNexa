@@ -40,7 +40,7 @@ export default function Dashboard(){
  if(live){setName(p.data?.display_name??"");setCount(memorized.count??0);setTracked(all.count??0);setTarget(plan.data?.new_ayat_target??settings.data?.daily_new_ayah_target??5);setSabqi(plan.data?.sabqi_target??settings.data?.daily_revision_target??10);setManzil(plan.data?.manzil_pages_target??1);setRevisionCount((revisions.data??[]).filter((r:Revision)=>dateKey(new Date(r.revised_at))===todayKey).length);setStreak(run)}
  }catch(e){if(live)setError(e instanceof Error?e.message:"Could not load your dashboard.")}finally{if(live)setLoading(false)}})();return()=>{live=false}},[]);
  const pct=tracked?Math.round(count/tracked*100):0;
- return <Shell><div className="mx-auto max-w-[1400px] space-y-7 px-4 py-5 sm:px-6 md:px-9 md:py-8">
+ return <Shell><div className="w-full max-w-none space-y-7 px-4 py-5 sm:px-6 md:px-9 md:py-8">
   <section className="hn-hero relative isolate overflow-hidden rounded-[30px] p-6 text-white shadow-2xl shadow-emerald-950/15 sm:p-8 lg:p-10">
    <img src={appPath("/illustrations/quran-mosque-hero.svg")} alt="Illustration of a mosque beneath a crescent moon and an open Quran" className="pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover object-center sm:w-[72%] sm:object-contain sm:object-right" />
    <div className="relative z-[1] max-w-xl"><p className="text-[10px] font-black tracking-[.24em] text-amber-200 sm:text-xs">YOUR PERSONAL QURAN JOURNEY</p>

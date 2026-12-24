@@ -17,6 +17,8 @@ export default function Settings(){
  const [saving,setSaving]=useState(false);
  const [msg,setMsg]=useState("");
  const [userId,setUserId]=useState("");
+ const [pushActive,setPushActive]=useState(false);
+ const [pushBusy,setPushBusy]=useState(false);
  useEffect(()=>{
   let live=true;
   (async()=>{
@@ -24,6 +26,7 @@ export default function Settings(){
     const db=createClient();const {data:{user}}=await db.auth.getUser();
     if(!user){window.location.replace(appPath("/login/"));return}
     setUserId(user.id);
+    if("serviceWorker" in navigator && "PushManager" in window){const registration=await navigator.serviceWorker.ready;const subscription=await registration.pushManager.getSubscription();setPushActive(!!subscription)}
     const [{data:p,error:pe},{data:s,error:se}]=await Promise.all([
      db.from("profiles").select("display_name,preferred_language").eq("id",user.id).maybeSingle(),
      db.from("user_settings").select("daily_new_ayah_target,daily_revision_target,theme,reminder_enabled,reminder_time").eq("user_id",user.id).maybeSingle()
@@ -53,11 +56,47 @@ export default function Settings(){
   }catch(e){setMsg(e instanceof Error?e.message:"Could not save settings.")}
   finally{setSaving(false)}
  }
+ function base64ToBytes(value:string){
+  const padding="=".repeat((4-value.length%4)%4);
+  const raw=atob((value+padding).replace(/-/g,"+").replace(/_/g,"/"));
+  return Uint8Array.from(raw,char=>char.charCodeAt(0));
+ }
  async function enableNotifications(){
-  if(!("Notification" in window)){setMsg("This browser does not support notifications.");return}
-  const permission=await Notification.requestPermission();
-  if(permission==="granted"){setReminders(true);setMsg("Browser notification permission granted. A scheduled background reminder is not active yet; your reminder preference will be saved.")}
-  else setMsg("Notification permission was not granted. You can change it in browser settings.");
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){setMsg("Is device/browser par push notifications support nahi kartin.");return}
+  const publicKey=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  if(!publicKey){setMsg("Push setup ka public key abhi configure nahi hua. Install app aur browser reminders filhal use kar sakte hain.");return}
+  setPushBusy(true);setMsg("");
+  try{
+   const permission=await Notification.requestPermission();
+   if(permission!=="granted")throw new Error("Notification permission allow nahi hui. Browser settings se permission enable karein.");
+   const registration=await navigator.serviceWorker.ready;
+   const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64ToBytes(publicKey)});
+   const json=subscription.toJSON();
+   const db=createClient();
+   const {error}=await db.from("user_push_subscriptions").upsert({
+    user_id:userId,endpoint:subscription.endpoint,p256dh:json.keys?.p256dh,auth:json.keys?.auth,
+    expiration_time:subscription.expirationTime,updated_at:new Date().toISOString()
+   },{onConflict:"endpoint"});
+   if(error)throw error;
+   setPushActive(true);setReminders(true);
+   setMsg("Push notifications enabled on this device. App updates and Hifz reminders can now reach this device once the server sender is configured.");
+  }catch(e){setMsg(e instanceof Error?e.message:"Push notifications could not be enabled.")}
+  finally{setPushBusy(false)}
+ }
+ async function disableNotifications(){
+  setPushBusy(true);
+  try{
+   const registration=await navigator.serviceWorker.ready;
+   const subscription=await registration.pushManager.getSubscription();
+   if(subscription){
+    const db=createClient();
+    const {error}=await db.from("user_push_subscriptions").delete().eq("endpoint",subscription.endpoint);
+    if(error)throw error;
+    await subscription.unsubscribe();
+   }
+   setPushActive(false);setMsg("Push notifications disabled on this device.");
+  }catch(e){setMsg(e instanceof Error?e.message:"Could not disable notifications.")}
+  finally{setPushBusy(false)}
  }
  async function exportData(){
   const db=createClient();
@@ -75,7 +114,7 @@ export default function Settings(){
    <section className="rounded-2xl border bg-white p-5 md:p-6"><h2 className="font-bold">Profile</h2><label className="mt-4 block text-sm font-semibold">Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={60} placeholder="Your name" className="control mt-2 w-full rounded-xl p-3"/></label><label className="mt-4 block text-sm font-semibold">App language<select value={lang} onChange={e=>setLang(e.target.value)} className="control mt-2 w-full rounded-xl p-3"><option value="en">English</option><option value="ur">اردو</option><option value="ar">العربية</option></select></label></section>
    <section className="rounded-2xl border bg-white p-5 md:p-6"><h2 className="font-bold">Daily Hifz targets</h2><label className="mt-4 block text-sm font-semibold">New ayahs each day: {target}<input type="range" min="1" max="100" value={target} onChange={e=>setTarget(+e.target.value)} className="mt-3 block w-full accent-emerald-800"/></label><label className="mt-5 block text-sm font-semibold">Revision ayahs each day: {revision}<input type="range" min="0" max="500" value={revision} onChange={e=>setRevision(+e.target.value)} className="mt-3 block w-full accent-emerald-800"/></label></section>
    <section className="rounded-2xl border bg-white p-5 md:p-6"><h2 className="font-bold">Appearance</h2><div className="mt-4 grid grid-cols-2 gap-3"><button onClick={()=>setTheme("light")} className={`rounded-xl border p-4 text-sm font-semibold ${theme==="light"?"border-emerald-700 bg-emerald-50 text-emerald-900":"control"}`}>☀️ Light mode</button><button onClick={()=>setTheme("dark")} className={`rounded-xl border p-4 text-sm font-semibold ${theme==="dark"?"border-emerald-700 bg-emerald-900 text-white":"control"}`}>🌙 Dark mode</button></div></section>
-   <section className="rounded-2xl border bg-white p-5 md:p-6"><div className="flex items-center gap-2"><Bell size={18}/><h2 className="font-bold">Reminder preference</h2></div><label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={reminders} onChange={e=>setReminders(e.target.checked)}/> Enable reminder preference</label><label className="mt-4 block text-sm font-semibold">Preferred reminder time<input type="time" value={reminderTime} onChange={e=>setReminderTime(e.target.value)} className="control mt-2 w-full rounded-xl p-3"/></label><button onClick={()=>void enableNotifications()} className="mt-3 rounded-xl border px-4 py-2 text-sm font-semibold">Allow browser notifications</button><p className="mt-2 text-xs text-slate-500">Allow notifications, then save your reminder preference. HifzNexa can remind you while the website is open; browser-closed scheduled notifications are not supported yet.</p></section>
+   <section className="rounded-2xl border bg-white p-5 md:p-6"><div className="flex items-center gap-2"><Bell size={18}/><h2 className="font-bold">Reminder preference</h2></div><label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={reminders} onChange={e=>setReminders(e.target.checked)}/> Enable reminder preference</label><label className="mt-4 block text-sm font-semibold">Preferred reminder time<input type="time" value={reminderTime} onChange={e=>setReminderTime(e.target.value)} className="control mt-2 w-full rounded-xl p-3"/></label><div className="mt-3 flex flex-wrap gap-2"><button onClick={()=>void enableNotifications()} disabled={pushBusy||pushActive} className="rounded-xl bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{pushBusy?"Please wait…":pushActive?"Notifications enabled":"Enable mobile push notifications"}</button>{pushActive&&<button onClick={()=>void disableNotifications()} disabled={pushBusy} className="rounded-xl border px-4 py-2 text-sm font-semibold">Turn off on this device</button>}</div><p className="mt-2 text-xs text-slate-500">Allow permission on each device. Push subscription is saved securely to your account. Server-side delivery for app-wide announcements needs the private VAPID sender key to be configured.</p></section>
    <section className="rounded-2xl border bg-white p-5 md:p-6"><div className="flex items-center gap-2"><ShieldCheck size={18}/><h2 className="font-bold">Privacy & backup</h2></div><p className="mt-2 text-sm text-slate-500">Your personal Hifz records are protected by Supabase Row Level Security.</p><button onClick={()=>void exportData().catch(e=>setMsg(e instanceof Error?e.message:"Backup failed."))} className="mt-4 inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold"><Download size={16}/> Export my Hifz backup</button></section>
    <button onClick={()=>void save()} disabled={saving} className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-900 p-3.5 font-bold text-white disabled:opacity-50"><Save size={17}/>{saving?"Saving…":"Save settings"}</button>
    <button onClick={()=>void signOut()} className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 p-3 text-sm font-semibold text-rose-700"><LogOut size={16}/> Sign out</button>

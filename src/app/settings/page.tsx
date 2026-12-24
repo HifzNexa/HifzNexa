@@ -43,7 +43,7 @@ export default function Settings(){
   try{
    const db=createClient();
    const [{error:profileError},{error:settingsError}]=await Promise.all([
-    db.from("profiles").upsert({id:userId,display_name:name.trim(),preferred_language:lang},{onConflict:"id"}),
+    db.from("profiles").update({display_name:name.trim(),preferred_language:lang}).eq("id",userId),
     db.from("user_settings").upsert({user_id:userId,daily_new_ayah_target:target,daily_revision_target:revision,theme,reminder_enabled:reminders,reminder_time:reminders?reminderTime:null},{onConflict:"user_id"})
    ]);
    if(profileError)throw profileError;if(settingsError)throw settingsError;

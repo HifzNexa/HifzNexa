@@ -56,7 +56,7 @@ export default function Dashboard(){
  },[]);
  const pct=tracked?Math.round(count/tracked*100):0;
  return <Shell><div className="mx-auto max-w-6xl px-5 py-7 md:px-10 md:py-10">
-  <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-black tracking-[.2em] text-emerald-700">YOUR QURAN JOURNEY</p><h1 className="mt-2 text-3xl font-black text-emerald-950 md:text-4xl">Assalamu Alaikum{name?", "+name:""}</h1><p className="mt-2 text-sm text-slate-500">Small, steady steps make a beautiful habit.</p></div><Link href="/planner" className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2.5 text-sm font-bold text-emerald-900"><CalendarDays size={16}/> Today's plan</Link></div>
+  <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-black tracking-[.2em] text-emerald-700">YOUR QURAN JOURNEY</p><h1 className="mt-2 text-3xl font-black text-emerald-950 md:text-4xl">Assalamu Alaikum{name?", "+name:""}</h1><p className="mt-2 text-sm text-slate-500">Small, steady steps make a beautiful habit.</p></div><Link href="/planner" className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2.5 text-sm font-bold text-emerald-900"><CalendarDays size={16}/> Today&apos;s plan</Link></div>
   {error&&<p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
   <section className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
    <Stat icon={BookmarkCheck} label="Ayahs memorized" value={loading?"…":String(count)} note="Marked as memorized"/>

@@ -141,7 +141,7 @@ export default function Settings(){
   setMsg("Restore completed: "+restored+" Hifz records merged. Sign out and back in if another screen still shows old data.");
  }
  async function signOut(){await createClient().auth.signOut();window.location.href=appPath("/")}
- return <Shell><div className="mx-auto max-w-3xl px-5 py-8 md:px-10">
+ return <Shell><div className="w-full max-w-none px-5 py-8 md:px-10">
   <p className="text-sm font-semibold text-emerald-700">YOUR ACCOUNT</p><h1 className="mt-2 text-3xl font-black">Profile & settings</h1><p className="mt-2 text-slate-500">Manage your Hifz routine, language and app appearance.</p>
   {loading?<p className="mt-6 text-sm text-slate-500">Loading settings…</p>:<div className="mt-6 space-y-5">
    <section className="rounded-2xl border bg-white p-5 md:p-6"><h2 className="font-bold">Profile</h2><label className="mt-4 block text-sm font-semibold">Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={60} placeholder="Your name" className="control mt-2 w-full rounded-xl p-3"/></label><label className="mt-4 block text-sm font-semibold">App language<select value={lang} onChange={e=>setLang(e.target.value)} className="control mt-2 w-full rounded-xl p-3"><option value="en">English</option><option value="ur">اردو</option><option value="ar">العربية</option></select></label></section>

@@ -13,12 +13,15 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (
-    select 1
-    from public.study_group_members m
-    where m.group_id = target_group
-      and m.user_id = (select auth.uid())
-  );
+  select
+    exists (
+      select 1 from public.study_groups g
+      where g.id = target_group and g.owner_id = (select auth.uid())
+    )
+    or exists (
+      select 1 from public.study_group_members m
+      where m.group_id = target_group and m.user_id = (select auth.uid())
+    );
 $$;
 
 create or replace function private.is_group_owner(target_group uuid)

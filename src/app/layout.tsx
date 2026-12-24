@@ -1,4 +1,14 @@
-import type {Metadata} from "next";
+import type {Metadata,Viewport} from "next";
 import "./globals.css";
-export const metadata:Metadata={title:"HifzNexa — Your Quran Memorization Journey",description:"A free, private Quran memorization and revision companion.",applicationName:"HifzNexa"};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>}
+
+export const metadata:Metadata={
+ title:"HifzNexa — Your Quran Memorization Journey",
+ description:"A free, private Quran memorization and revision companion.",
+ applicationName:"HifzNexa",
+ manifest:"/manifest.json",
+ icons:{icon:"/icon.svg",shortcut:"/icon.svg",apple:"/icon.svg"}
+};
+export const viewport:Viewport={themeColor:"#155c43",width:"device-width",initialScale:1,maximumScale:1,userScalable:false};
+export default function RootLayout({children}:{children:React.ReactNode}){
+ return <html lang="en"><body>{children}</body></html>;
+}

@@ -68,7 +68,7 @@ export default function BookmarksPage(){
   if(error)setMessage(error.message);else setMessage("Private bookmark note saved.");
   setBusy("");
  }
- return <Shell><div className="mx-auto max-w-5xl px-5 py-8 md:px-10">
+ return <Shell><div className="w-full max-w-none px-5 py-8 md:px-10">
   <p className="text-xs font-black tracking-[.18em] text-emerald-700">YOUR SAVED AYAHS</p><h1 className="mt-2 text-3xl font-black text-emerald-950">Quran bookmarks</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Your personal collection of ayahs, with private notes for revision and reflection.</p>
   <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_150px]"><label className="relative"><Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search Surah, ayah, Arabic or translation" className="control w-full rounded-xl py-3 pl-10 pr-3"/></label><select value={language} onChange={e=>setLanguage(e.target.value as "ur"|"en")} className="control rounded-xl p-3"><option value="ur">Urdu</option><option value="en">English</option></select></div>
   {message&&<p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{message}</p>}

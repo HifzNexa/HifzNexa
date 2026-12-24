@@ -4,7 +4,7 @@ import {usePathname} from "next/navigation";
 import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {appPath} from "@/lib/site";
-import {BookOpen,CalendarDays,ChartNoAxesCombined,House,BookmarkCheck,LogOut,Settings,Brain,Headphones,Mic,Moon,Sun,Languages,UserRound,LayoutGrid,Search} from "lucide-react";
+import {BookOpen,CalendarDays,ChartNoAxesCombined,House,BookmarkCheck,LogOut,Settings,Brain,Headphones,Mic,Moon,Sun,Languages,UserRound,LayoutGrid,Search,Activity} from "lucide-react";
 
 const nav=[
  {href:"/dashboard",label:"Home",ur:"صفحہ اول",ar:"الرئيسية",icon:House},
@@ -16,7 +16,8 @@ const nav=[
  {href:"/audio",label:"Audio",ur:"تلاوت",ar:"التلاوة",icon:Headphones},
  {href:"/progress",label:"Progress",ur:"ترقی",ar:"التقدم",icon:ChartNoAxesCombined},
  {href:"/tools",label:"Hifz tools",ur:"حفظ ٹولز",ar:"أدوات الحفظ",icon:LayoutGrid},
- {href:"/mutashabihat",label:"Similar Ayahs",ur:"متشابہ آیات",ar:"الآيات المتشابهة",icon:Search}
+ {href:"/mutashabihat",label:"Similar Ayahs",ur:"متشابہ آیات",ar:"الآيات المتشابهة",icon:Search},
+ {href:"/hifz-health",label:"Hifz Health",ur:"حفظ کی کیفیت",ar:"صحة الحفظ",icon:Activity}
 ];
 const mobileNav=[
  {href:"/dashboard",label:"Home",ur:"گھر",ar:"الرئيسية",icon:House},

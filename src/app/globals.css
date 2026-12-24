@@ -11,8 +11,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 .nav-link{color:#52665b}.nav-link:hover{background:#edf4ee;color:#155c43}
 .nav-active{background:#155c43;color:white}
 .control{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
-.brand-mark{display:inline-grid;width:34px;height:34px;place-items:center;border-radius:12px;background:#155c43;color:#f8f5e9;font-family:"Noto Naskh Arabic",serif;font-size:23px}
-.brand-mark-small{width:28px;height:28px;font-size:19px}
+.brand-mark{display:inline-grid;width:34px;height:34px;flex:none;overflow:hidden;place-items:center;border-radius:11px;background:#064b37;box-shadow:0 2px 8px #064b3726}
+.brand-mark-small{width:28px;height:28px;border-radius:9px}
 .mobile-nav{padding-bottom:calc(.5rem + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .mobile-nav-active{color:#155c43;font-weight:800}
 .app-shell{padding-bottom:env(safe-area-inset-bottom)}

@@ -51,7 +51,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
       - name: Notify installed HifzNexa users about this release
-        if: ${{ secrets.HIFZNEXA_PUSH_BROADCAST_SECRET != '' }}
+        if: env.PUSH_BROADCAST_SECRET != ''
         continue-on-error: true
         env:
           PUSH_BROADCAST_SECRET: ${{ secrets.HIFZNEXA_PUSH_BROADCAST_SECRET }}

@@ -5,7 +5,7 @@ import type {LucideIcon} from "lucide-react";
 import {Shell} from "@/components/shell";
 import {createClient} from "@/lib/supabase/client";
 import {appPath} from "@/lib/site";
-import {BookOpen,Target,CalendarDays,Headphones,ArrowUpRight,Brain,ChartNoAxesCombined,Flame,BookmarkCheck,Sparkles,Mic} from "lucide-react";
+import {BookOpen,Target,CalendarDays,Headphones,ArrowUpRight,Brain,ChartNoAxesCombined,Flame,BookmarkCheck,Sparkles,Mic,Activity} from "lucide-react";
 
 const cards=[
  {href:"/quran",title:"Read Quran",desc:"All 114 Surahs with Urdu and English translations",icon:BookOpen},
@@ -15,7 +15,8 @@ const cards=[
  {href:"/voice-coach",title:"Voice Hifz Coach",desc:"Record recitation, review Arabic transcript and save practice results",icon:Mic},
  {href:"/self-test",title:"Test your Hifz",desc:"Practice active recall and record results",icon:Brain},
  {href:"/progress",title:"Progress report",desc:"See your revision activity and milestones",icon:ChartNoAxesCombined},
- {href:"/tools",title:"More Hifz tools",desc:"Smart revision, Juz tracker, journal and offline Quran",icon:Sparkles}
+ {href:"/tools",title:"More Hifz tools",desc:"Smart revision, Juz tracker, journal and offline Quran",icon:Sparkles},
+ {href:"/hifz-health",title:"Hifz Health",desc:"Estimate recall strength and see ayahs due for revision",icon:Activity}
 ];
 type Revision={revised_at:string};
 function dateKey(d:Date){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}

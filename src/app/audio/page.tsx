@@ -38,6 +38,9 @@ export default function AudioPage(){
  const [error,setError]=useState(""),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1),[repeat,setRepeat]=useState(1),[remaining,setRemaining]=useState(1);
  const [count,setCount]=useState(7),[rangeStart,setRangeStart]=useState(1),[rangeEnd,setRangeEnd]=useState(7),[loop,setLoop]=useState(false),[currentAyah,setCurrentAyah]=useState(1);
  const [timings,setTimings]=useState<Timing[]>([]);const audio=useRef<HTMLAudioElement>(null);
+ useEffect(()=>{const savedSpeed=Number(localStorage.getItem("hifznexa-audio-speed"));const savedRepeat=Number(localStorage.getItem("hifznexa-audio-repeat"));if([0.5,0.7,0.85,1,1.25,1.5].includes(savedSpeed))setSpeed(savedSpeed);if([1,3,5,10].includes(savedRepeat)){setRepeat(savedRepeat);setRemaining(savedRepeat)}},[]);
+ useEffect(()=>{localStorage.setItem("hifznexa-audio-speed",String(speed))},[speed]);
+ useEffect(()=>{localStorage.setItem("hifznexa-audio-repeat",String(repeat))},[repeat]);
  const chosen=reciters.find(r=>r.code===reciter),chosenRead=recitations.find(r=>r.code===recitation);
  const completeReciters=useMemo(()=>reciters.filter(r=>completeQariCodes.includes(r.code)),[reciters,completeQariCodes]);
  const visible=useMemo(()=>completeReciters.filter(r=>name(r).toLowerCase().includes(search.toLowerCase())),[completeReciters,search]);

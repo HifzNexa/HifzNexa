@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {Download, X, Smartphone} from "lucide-react";
+import {appPath} from "@/lib/site";
 
 type InstallPromptEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:"accepted"|"dismissed"}>};
 
@@ -11,10 +12,12 @@ export function PwaInstallPrompt(){
  const [ios,setIos]=useState(false);
  const [standalone,setStandalone]=useState(false);
  useEffect(()=>{
+  if("serviceWorker" in navigator){void navigator.serviceWorker.register(appPath("/sw.js"),{scope:appPath("/")}).catch(()=>undefined)}
   const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const isInstalled=window.matchMedia("(display-mode: standalone)").matches||(navigator as Navigator&{standalone?:boolean}).standalone===true;
   setIos(isIos);setStandalone(isInstalled);
-  if(isInstalled||localStorage.getItem("hifznexa-install-dismissed")==="yes")return;
+  let dismissed=false;try{dismissed=localStorage.getItem("hifznexa-install-dismissed")==="yes"}catch{}
+  if(isInstalled||dismissed)return;
   const timer=window.setTimeout(()=>setVisible(true),1200);
   const onPrompt=(event:Event)=>{event.preventDefault();setPrompt(event as InstallPromptEvent);setVisible(true)};
   const onInstalled=()=>{setStandalone(true);setVisible(false);setPrompt(null)};
@@ -30,7 +33,7 @@ export function PwaInstallPrompt(){
    setPrompt(null);
   }else setHelp(value=>!value);
  }
- function dismiss(){setVisible(false);localStorage.setItem("hifznexa-install-dismissed","yes")}
+ function dismiss(){setVisible(false);try{localStorage.setItem("hifznexa-install-dismissed","yes")}catch{}}
  if(!visible||standalone)return null;
  return <aside className="mx-3 mt-3 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-950 shadow-sm dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-50 md:mx-8" aria-label="Install HifzNexa app">
   <span className="rounded-xl bg-emerald-800 p-2 text-white"><Smartphone size={20}/></span>

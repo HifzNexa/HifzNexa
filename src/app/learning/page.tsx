@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import {Shell} from "@/components/shell";
+import {createClient} from "@/lib/supabase/client";
 import {BookOpen,GraduationCap,Languages,ChevronLeft,ChevronRight,Volume2,CheckCircle2,Search,RotateCcw,Target,Bookmark,PlayCircle,Info} from "lucide-react";
 
 type Word={ar:string;en:string;ur:string;ref:string;note:string};
@@ -55,9 +56,45 @@ const LS="hifznexa-learning-v2";
 type Saved={known:number[];completed:string[];quizCorrect:number;quizTotal:number;goal:number};
 const empty:Saved={known:[],completed:[],quizCorrect:0,quizTotal:0,goal:5};
 export default function LearningHub(){
- const [tab,setTab]=useState("vocab"),[index,setIndex]=useState(0),[saved,setSaved]=useState<Saved>(empty),[ready,setReady]=useState(false),[answer,setAnswer]=useState(""),[checked,setChecked]=useState(false),[lesson,setLesson]=useState("noon-izhar"),[search,setSearch]=useState(""),[level,setLevel]=useState("All");
- useEffect(()=>{try{const raw=localStorage.getItem(LS);if(raw){const v=JSON.parse(raw) as Partial<Saved>;setSaved({...empty,...v})}}catch{}setReady(true)},[]);
- useEffect(()=>{if(ready)localStorage.setItem(LS,JSON.stringify(saved))},[saved,ready]);
+ const [tab,setTab]=useState("vocab"),[index,setIndex]=useState(0),[saved,setSaved]=useState<Saved>(empty),[ready,setReady]=useState(false),[cloudReady,setCloudReady]=useState(false),[syncStatus,setSyncStatus]=useState("Checking account…"),[answer,setAnswer]=useState(""),[checked,setChecked]=useState(false),[lesson,setLesson]=useState("noon-izhar"),[search,setSearch]=useState(""),[level,setLevel]=useState("All");
+ useEffect(()=>{
+  let active=true;
+  async function hydrate(){
+   let initial=empty;
+   try{const raw=localStorage.getItem(LS);if(raw){const v=JSON.parse(raw) as Partial<Saved>;initial={...empty,...v}}}catch{}
+   try{
+    const db=createClient();
+    const {data:{user}}=await db.auth.getUser();
+    if(user){
+     const {data,error}=await db.from("user_learning_progress").select("progress").eq("user_id",user.id).maybeSingle();
+     if(error)throw error;
+     if(data?.progress&&typeof data.progress==="object")initial={...initial,...data.progress as Partial<Saved>};
+     else {const {error:saveError}=await db.from("user_learning_progress").upsert({user_id:user.id,progress:initial,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(saveError)throw saveError}
+     if(active)setSyncStatus("Synced to your account");
+    }else if(active)setSyncStatus("Saved on this device · sign in to sync");
+   }catch{if(active)setSyncStatus("Offline · changes stay on this device")}
+   if(active){setSaved(initial);setReady(true);setCloudReady(true)}
+  }
+  void hydrate();
+  return()=>{active=false};
+ },[]);
+ useEffect(()=>{
+  if(!ready)return;
+  try{localStorage.setItem(LS,JSON.stringify(saved))}catch{}
+  if(!cloudReady)return;
+  let active=true;
+  const timer=window.setTimeout(async()=>{
+   try{
+    const db=createClient();
+    const {data:{user}}=await db.auth.getUser();
+    if(!user){if(active)setSyncStatus("Saved on this device · sign in to sync");return}
+    const {error}=await db.from("user_learning_progress").upsert({user_id:user.id,progress:saved,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+    if(error)throw error;
+    if(active)setSyncStatus("Synced to your account");
+   }catch{if(active)setSyncStatus("Offline · changes stay on this device")}
+  },700);
+  return()=>{active=false;window.clearTimeout(timer)};
+ },[saved,ready,cloudReady]);
  const card=words[index%words.length];
  const quizIndex=(index*7+3)%words.length;
  const quiz=words[quizIndex];
@@ -71,8 +108,8 @@ export default function LearningHub(){
  function toggleLesson(id:string){setSaved(s=>({...s,completed:s.completed.includes(id)?s.completed.filter(x=>x!==id):[...s.completed,id]}))}
  const accuracy=saved.quizTotal?Math.round(saved.quizCorrect/saved.quizTotal*100):0;
  return <Shell><div className="mx-auto max-w-6xl px-5 py-8 md:px-10">
- <p className="text-xs font-black tracking-[.18em] text-emerald-700">QURAN LEARNING STUDIO</p><h1 className="mt-2 text-3xl font-black">Arabic & Tajweed Learning</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">A structured self-study space for Quran vocabulary, Tajweed foundations and revision. Your learning progress is saved on this device. For recitation correction, learn from a qualified teacher.</p>
- <div className="mt-6 grid gap-3 sm:grid-cols-3"><Metric label="Words learned" value={saved.known.length+" / "+words.length}/><Metric label="Lessons completed" value={saved.completed.length+" / "+lessons.length}/><Metric label="Quiz accuracy" value={saved.quizTotal?accuracy+"%":"Not attempted"}/></div>
+ <p className="text-xs font-black tracking-[.18em] text-emerald-700">QURAN LEARNING STUDIO</p><h1 className="mt-2 text-3xl font-black">Arabic & Tajweed Learning</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">A structured self-study space for Quran vocabulary, Tajweed foundations and revision. Your progress is saved on this device and syncs to your account when you are signed in and online. For recitation correction, learn from a qualified teacher.</p>
+ <div className="mt-3 flex items-center gap-2 text-xs text-slate-500"><span className={"h-2 w-2 rounded-full "+(syncStatus.startsWith("Synced")?"bg-emerald-500":syncStatus.startsWith("Offline")?"bg-amber-500":"bg-slate-400")}/>{syncStatus}</div><div className="mt-6 grid gap-3 sm:grid-cols-3"><Metric label="Words learned" value={saved.known.length+" / "+words.length}/><Metric label="Lessons completed" value={saved.completed.length+" / "+lessons.length}/><Metric label="Quiz accuracy" value={saved.quizTotal?accuracy+"%":"Not attempted"}/></div>
  <div className="mt-6 flex flex-wrap gap-2">{[["vocab","Vocabulary",Languages],["tajweed","Tajweed course",BookOpen],["quiz","Knowledge check",GraduationCap],["progress","My learning",Target]].map(([id,label,Icon])=>{const I=Icon as typeof Languages;return <button key={id as string} onClick={()=>setTab(id as string)} className={"flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold "+(tab===id?"bg-emerald-900 text-white":"border bg-white text-slate-700")}><I size={16}/>{label as string}</button>})}</div>
  <div className="mt-4 flex flex-wrap items-center gap-2"><div className="relative min-w-[220px] flex-1"><Search size={16} className="absolute left-3 top-3 text-slate-400"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search Arabic words or lessons…" className="control w-full rounded-xl py-2.5 pl-9 pr-3 text-sm"/></div>{tab==="tajweed"&&<select value={level} onChange={e=>setLevel(e.target.value)} className="control rounded-xl p-2.5 text-sm"><option>All</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>}</div>
  {tab==="vocab"&&<div className="mt-5 grid gap-4 lg:grid-cols-[1fr_280px]"><section className="rounded-2xl border bg-white p-5 md:p-7"><div className="flex justify-between text-xs font-bold text-slate-500"><span>FLASHCARD {index%words.length+1} / {words.length}</span><span>{saved.known.length} marked known</span></div><div className="mt-6 rounded-2xl bg-emerald-50 px-5 py-10 text-center"><p dir="rtl" className="arabic text-5xl font-bold text-emerald-950">{card.ar}</p><p className="mt-5 text-2xl font-black text-emerald-900">{card.en}</p><p dir="rtl" className="mt-2 text-sm text-emerald-800">{card.ur}</p><p className="mt-4 text-xs font-bold text-emerald-800">Quran reference: {card.ref}</p><p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-slate-600">{card.note}</p></div><div className="mt-5 flex flex-wrap justify-center gap-2"><button onClick={()=>setIndex(x=>(x+words.length-1)%words.length)} className="rounded-xl border p-3" aria-label="Previous word"><ChevronLeft/></button><button onClick={()=>{setSaved(s=>({...s,known:s.known.filter(x=>x!==index%words.length)}));setIndex(x=>(x+1)%words.length)}} className="rounded-xl border px-4 py-3 text-sm font-bold"><RotateCcw size={15} className="mr-1 inline"/>Practice again</button><button onClick={markKnown} className="rounded-xl bg-emerald-900 px-5 py-3 text-sm font-bold text-white"><CheckCircle2 size={15} className="mr-1 inline"/>I know this</button><button onClick={()=>setIndex(x=>(x+1)%words.length)} className="rounded-xl border p-3" aria-label="Next word"><ChevronRight/></button></div></section><aside className="rounded-2xl border bg-white p-5"><h2 className="font-black">Word list</h2><p className="mt-1 text-xs text-slate-500">Select a word to study it.</p><div className="mt-3 max-h-[470px] space-y-1 overflow-y-auto">{filteredWords.map(w=>{const i=words.indexOf(w);return <button key={w.ar} onClick={()=>setIndex(i)} className={"flex w-full items-center justify-between rounded-lg p-2 text-left text-sm "+(i===index%words.length?"bg-emerald-50 text-emerald-900":"hover:bg-slate-50")}><span dir="rtl" className="arabic text-lg">{w.ar}</span><span className="text-xs text-slate-500">{w.en}</span>{saved.known.includes(i)&&<CheckCircle2 size={14}/>}</button>})}{!filteredWords.length&&<p className="p-3 text-sm text-slate-500">No words found.</p>}</div></aside></div>}

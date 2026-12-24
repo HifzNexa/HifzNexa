@@ -37,6 +37,12 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Set up Java for Android build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
       - name: Build debug APK
         run: |
           cd android

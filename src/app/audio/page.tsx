@@ -25,6 +25,7 @@ export default function AudioPage(){
  const [remaining,setRemaining]=useState(1);
  const [rangeStart,setRangeStart]=useState(1);
  const [rangeEnd,setRangeEnd]=useState(1);
+ const [repeatRange,setRepeatRange]=useState(false);
  const audioRef=useRef<HTMLAudioElement>(null);
  const current=ayahs[index];
 
@@ -50,7 +51,7 @@ export default function AudioPage(){
  function handleEnded(){
   if(remaining>1){setRemaining(v=>v-1);if(audioRef.current){audioRef.current.currentTime=0;void audioRef.current.play()}}
   else if(index+1<rangeEnd){setRemaining(repeat);setIndex(v=>v+1)}
-  else if(rangeStart>=1&&rangeStart<=rangeEnd){setRemaining(repeat);setIndex(rangeStart-1)}
+  else if(repeatRange&&rangeStart>=1&&rangeStart<=rangeEnd){setRemaining(repeat);setIndex(rangeStart-1)}
   else{setPlaying(false);setRemaining(repeat)}
  }
  function jump(next:number){setIndex(Math.max(0,Math.min(ayahs.length-1,next)));setRemaining(repeat);setPlaying(false);if(audioRef.current)audioRef.current.pause()}
@@ -66,7 +67,7 @@ export default function AudioPage(){
    <label className="text-sm font-semibold">Repeat each ayah<select value={repeat} onChange={e=>{setRepeat(Number(e.target.value));setRemaining(Number(e.target.value))}} className="control mt-2 w-full rounded-xl p-3">{[1,3,5,10].map(n=><option key={n} value={n}>{n} {n===1?"time":"times"}</option>)}</select></label>
    <label className="text-sm font-semibold">Playback speed<select value={speed} onChange={e=>setSpeed(Number(e.target.value))} className="control mt-2 w-full rounded-xl p-3"><option value="1">Normal</option><option value="0.85">0.85×</option><option value="0.7">0.7×</option><option value="0.5">0.5×</option></select></label>
   </div>
-  <div className="mt-4 grid gap-4 rounded-2xl border bg-white p-4 sm:grid-cols-2"><label className="text-sm font-semibold">Repeat range start ayah<input type="number" min="1" max={ayahs.length||1} value={rangeStart} onChange={e=>setRangeStart(Math.max(1,Math.min(rangeEnd,Number(e.target.value)||1)))} className="control mt-2 w-full rounded-xl p-3"/></label><label className="text-sm font-semibold">Repeat range end ayah<input type="number" min={rangeStart} max={ayahs.length||1} value={rangeEnd} onChange={e=>setRangeEnd(Math.max(rangeStart,Math.min(ayahs.length||1,Number(e.target.value)||rangeStart)))} className="control mt-2 w-full rounded-xl p-3"/></label><p className="text-xs text-slate-500 sm:col-span-2">The player repeats the selected ayah range continuously. Set the same start and end for one ayah.</p></div>
+  <div className="mt-4 grid gap-4 rounded-2xl border bg-white p-4 sm:grid-cols-2"><label className="text-sm font-semibold">Repeat range start ayah<input type="number" min="1" max={ayahs.length||1} value={rangeStart} onChange={e=>setRangeStart(Math.max(1,Math.min(rangeEnd,Number(e.target.value)||1)))} className="control mt-2 w-full rounded-xl p-3"/></label><label className="text-sm font-semibold">Repeat range end ayah<input type="number" min={rangeStart} max={ayahs.length||1} value={rangeEnd} onChange={e=>setRangeEnd(Math.max(rangeStart,Math.min(ayahs.length||1,Number(e.target.value)||rangeStart)))} className="control mt-2 w-full rounded-xl p-3"/></label><label className="flex items-center gap-2 text-sm font-semibold sm:col-span-2"><input type="checkbox" checked={repeatRange} onChange={e=>setRepeatRange(e.target.checked)}/> Loop this ayah range</label><p className="text-xs text-slate-500 sm:col-span-2">Choose a start and end ayah. Turn on loop to repeat the range; otherwise playback stops at the selected end.</p></div>
   <section className="mt-6 rounded-3xl border bg-white p-6 shadow-sm md:p-8">
    <div className="flex items-center gap-3"><span className="rounded-2xl bg-emerald-50 p-3 text-emerald-800"><Headphones/></span><div><p className="font-bold">Ayah player</p><p className="text-xs text-slate-500">{reciters.find(r=>r.id===reciter)?.name}</p></div></div>
    {loading?<p className="py-12 text-center text-sm text-slate-500">Loading recitation…</p>:error?<p role="alert" className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{error}</p>:current?<><div className="py-10 text-center"><p className="text-sm text-slate-500">Surah {surah} · Ayah {current.numberInSurah}</p><p className="mt-3 text-sm text-emerald-700">Repeat {repeat}× · {remaining} remaining</p><div className="mx-auto mt-5 h-1.5 max-w-md overflow-hidden rounded-full bg-emerald-100"><div className="h-full rounded-full bg-emerald-700" style={{width:`${((index+1)/ayahs.length)*100}%`}}/></div></div>

@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Auth, Field } from "@/components/auth";
-import { appPath } from "@/lib/site";
 
 export default function Login() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -25,7 +26,7 @@ export default function Login() {
 
       if (reset) {
         const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + appPath("/reset-password/"),
+          redirectTo: window.location.origin + (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/reset-password/",
         });
         if (resetError) throw resetError;
         setMessage("If an account exists for this email, a password reset link has been sent.");
@@ -48,7 +49,7 @@ export default function Login() {
         throw new Error("Your login session could not be saved on this device. Please update the app and try again.");
       }
 
-      window.location.replace(appPath("/dashboard/"));
+      router.replace("/dashboard/");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Login failed. Please try again.");
     } finally {

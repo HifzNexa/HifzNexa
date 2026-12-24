@@ -21,6 +21,7 @@ const mobileNav=[
  {href:"/quran",label:"Quran",ur:"قرآن",ar:"القرآن",icon:BookOpen},
  {href:"/my-hifz",label:"Hifz",ur:"حفظ",ar:"حفظي",icon:BookmarkCheck},
  {href:"/planner",label:"Plan",ur:"منصوبہ",ar:"الخطة",icon:CalendarDays},
+ {href:"/voice-coach",label:"Voice",ur:"آواز",ar:"الصوت",icon:Mic},
  {href:"/settings",label:"Profile",ur:"پروفائل",ar:"الملف",icon:UserRound}
 ];
 export function Shell({children}:{children:React.ReactNode}){
@@ -92,6 +93,6 @@ export function Shell({children}:{children:React.ReactNode}){
    </header>
    {children}
   </main>
-  <nav aria-label="Mobile navigation" className="mobile-nav fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 px-1 pt-2 backdrop-blur md:hidden">{mobileNav.map(n=>{const I=n.icon;const active=path===n.href||path.startsWith(n.href+"/");return <Link key={n.href} href={n.href} aria-current={active?"page":undefined} className={`flex flex-col items-center gap-1 py-1.5 text-[10px] transition ${active?"mobile-nav-active":"text-slate-500"}`}><I size={19}/>{mobileLabel(n)}</Link>})}</nav>
+  <nav aria-label="Mobile navigation" className="mobile-nav fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 px-1 pt-2 backdrop-blur md:hidden">{mobileNav.map(n=>{const I=n.icon;const active=path===n.href||path.startsWith(n.href+"/");return <Link key={n.href} href={n.href} aria-current={active?"page":undefined} className={`flex flex-col items-center gap-1 py-1.5 text-[10px] transition ${active?"mobile-nav-active":"text-slate-500"}`}><I size={19}/>{mobileLabel(n)}</Link>})}</nav>
  </div>;
 }

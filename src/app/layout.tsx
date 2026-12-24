@@ -8,7 +8,7 @@ export const metadata:Metadata={
  manifest:"/manifest.json",
  icons:{icon:"/icon.svg",shortcut:"/icon.svg",apple:"/icon.svg"}
 };
-export const viewport:Viewport={themeColor:"#155c43",width:"device-width",initialScale:1,maximumScale:1,userScalable:false};
+export const viewport:Viewport={themeColor:"#155c43",width:"device-width",initialScale:1};
 export default function RootLayout({children}:{children:React.ReactNode}){
  return <html lang="en"><body>{children}</body></html>;
 }

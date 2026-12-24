@@ -1,11 +1,18 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarCheck, CheckCircle2, Headphones, Languages, LockKeyhole, Sparkles, Target } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarCheck, CheckCircle2, Headphones, Languages, LockKeyhole, Sparkles, Target, Mic, Brain, Wifi, ChartNoAxesCombined, GraduationCap, Search, ShieldCheck } from "lucide-react";
 
 const features = [
-  { icon: BookOpen, title: "Quran, ayah by ayah", text: "Keep your reading and memorization journey organized in one calm space." },
-  { icon: Target, title: "Your Hifz progress", text: "Mark each ayah as learning, memorized, or ready for revision." },
-  { icon: CalendarCheck, title: "Sabaq · Sabqi · Manzil", text: "Set a daily routine that balances new memorization with revision." },
-  { icon: Headphones, title: "Listen and repeat", text: "Build a steady practice habit with a simple listening workflow." },
+  { icon: BookOpen, title: "Complete Quran reader", text: "Read all 114 Surahs with Arabic text, Urdu and English translations, bookmarks and ayah tracking." },
+  { icon: Mic, title: "Voice Hifz practice", text: "Record recitation, review browser speech transcripts and compare words as a practice aid." },
+  { icon: Brain, title: "Self-tests & recall", text: "Test yourself with selected ranges, random ayahs and focused practice for weaker passages." },
+  { icon: CalendarCheck, title: "Sabaq · Sabqi · Manzil", text: "Plan new memorization and spaced revision with daily targets and reminders." },
+  { icon: Headphones, title: "Listen & repeat", text: "Choose a reciter, repeat individual ayahs, slow playback and loop a selected range." },
+  { icon: GraduationCap, title: "Tajweed learning", text: "Explore guided learning for recitation foundations, makharij and pronunciation." },
+  { icon: Search, title: "Mutashabihat practice", text: "Compare similar ayahs and strengthen accurate recall of easily confused passages." },
+  { icon: ChartNoAxesCombined, title: "Progress & Hifz health", text: "Review memorized ayahs, revision streaks, activity and passages due for another review." },
+  { icon: Wifi, title: "Offline-ready app", text: "Install HifzNexa on supported devices and reopen previously cached pages and Quran content offline." },
+  { icon: Languages, title: "Three-language interface", text: "Switch between Urdu, Arabic and English, with a responsive layout for phones and laptops." },
+  { icon: ShieldCheck, title: "Private personal journey", text: "Keep your own progress in your account with owner-protected data and backup export." },
 ];
 
 const steps = [

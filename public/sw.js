@@ -1,14 +1,24 @@
-const CACHE_NAME = "hifznexa-runtime-v2";
+const CACHE_NAME = "hifznexa-runtime-v3";
 const APP_SHELL = new URL("./", self.registration.scope).toString();
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     self.skipWaiting();
+    const previousCaches = await caches.keys();
+    const isAppUpdate = previousCaches.some(key => key.startsWith("hifznexa-runtime-") && key !== CACHE_NAME);
     const cache = await caches.open(CACHE_NAME);
     try {
       const response = await fetch(APP_SHELL, { cache: "reload" });
       if (response.ok) await cache.put(APP_SHELL, response);
     } catch {}
+    if (isAppUpdate && self.Notification && Notification.permission === "granted") {
+      await self.registration.showNotification("HifzNexa updated", {
+        body: "The latest HifzNexa improvements are ready. Tap to open your app.",
+        icon: new URL("./icon.svg", self.registration.scope).toString(),
+        tag: "hifznexa-app-update",
+        data: { url: new URL("./dashboard/", self.registration.scope).toString() }
+      });
+    }
   })());
 });
 

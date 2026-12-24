@@ -5,7 +5,6 @@ import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {appPath} from "@/lib/site";
 import {BookOpen,CalendarDays,ChartNoAxesCombined,House,BookmarkCheck,LogOut,Settings,Brain,Headphones,Mic,Moon,Sun,Languages,UserRound,LayoutGrid,Search,Activity,GraduationCap} from "lucide-react";
-import {PwaInstallPrompt} from "@/components/pwa-install-prompt";
 
 const nav=[
  {href:"/dashboard",label:"Home",ur:"صفحہ اول",ar:"الرئيسية",icon:House},
@@ -46,7 +45,6 @@ export function Shell({children}:{children:React.ReactNode}){
    if(profile?.display_name)setDisplayName(profile.display_name);
   }).catch(()=>undefined);
  },[]);
- useEffect(()=>{if("serviceWorker" in navigator){void navigator.serviceWorker.register(appPath("/sw.js"),{scope:appPath("/")}).catch(()=>undefined)}},[]);
  useEffect(()=>{
   let timer:number|undefined;let active=true;
   (async()=>{
@@ -96,7 +94,6 @@ export function Shell({children}:{children:React.ReactNode}){
      <button onClick={toggleTheme} aria-label="Toggle dark mode" className="control rounded-lg p-2">{theme==="light"?<Moon size={17}/>:<Sun size={17}/>}</button>
     </div>
    </header>
-   <PwaInstallPrompt/>
    {children}
   </main>
   <nav aria-label="Mobile navigation" className="mobile-nav fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 px-1 pt-2 backdrop-blur md:hidden">{mobileNav.map(n=>{const I=n.icon;const active=path===n.href||path.startsWith(n.href+"/");return <Link key={n.href} href={n.href} aria-current={active?"page":undefined} className={`flex flex-col items-center gap-1 py-1.5 text-[10px] transition ${active?"mobile-nav-active":"text-slate-500"}`}><I size={19}/>{mobileLabel(n)}</Link>})}</nav>

@@ -47,6 +47,7 @@ export default function AudioPage(){
  },[surah,reciter]);
 
  useEffect(()=>{if(audioRef.current)audioRef.current.playbackRate=speed},[speed,current]);
+ useEffect(()=>{if(ayahs.length&&(index<rangeStart-1||index>=rangeEnd)){setIndex(rangeStart-1);setPlaying(false);audioRef.current?.pause()}},[rangeStart,rangeEnd,ayahs.length]);
  function play(){if(!audioRef.current||!current)return;setRemaining(repeat);void audioRef.current.play().then(()=>setPlaying(true)).catch(()=>setError("Tap play again to start audio."))}
  function handleEnded(){
   if(remaining>1){setRemaining(v=>v-1);if(audioRef.current){audioRef.current.currentTime=0;void audioRef.current.play()}}

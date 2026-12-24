@@ -1,1 +1,15 @@
-{"name":"HifzNexa","short_name":"HifzNexa","description":"A free personal Quran memorization companion","start_url":"/dashboard","display":"standalone","background_color":"#f6f8f5","theme_color":"#155c43","lang":"en"}
+{
+  "name": "HifzNexa",
+  "short_name": "HifzNexa",
+  "description": "A free personal Quran memorization and revision companion",
+  "start_url": "/HifzNexa/dashboard/",
+  "scope": "/HifzNexa/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7f1",
+  "theme_color": "#155c43",
+  "lang": "en",
+  "icons": [
+    { "src": "/HifzNexa/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

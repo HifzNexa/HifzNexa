@@ -47,7 +47,7 @@ export default function Settings(){
     db.from("user_settings").upsert({user_id:userId,daily_new_ayah_target:target,daily_revision_target:revision,theme,reminder_enabled:reminders,reminder_time:reminders?reminderTime:null},{onConflict:"user_id"})
    ]);
    if(profileError)throw profileError;if(settingsError)throw settingsError;
-   localStorage.setItem("hifznexa-language",lang);localStorage.setItem("hifznexa-theme",theme);
+   localStorage.setItem("hifznexa-language",lang);localStorage.setItem("hifznexa-theme",theme);document.documentElement.lang=lang;document.documentElement.dir=lang==="ur"||lang==="ar"?"rtl":"ltr";
    document.documentElement.classList.toggle("dark",theme==="dark");
    setMsg("Your settings have been saved.");
   }catch(e){setMsg(e instanceof Error?e.message:"Could not save settings.")}

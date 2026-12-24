@@ -1,5 +1,17 @@
-const CACHE_NAME = "hifznexa-runtime-v1";
-self.addEventListener("install", event => { self.skipWaiting(); });
+const CACHE_NAME = "hifznexa-runtime-v2";
+const APP_SHELL = new URL("./", self.registration.scope).toString();
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    self.skipWaiting();
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      const response = await fetch(APP_SHELL, { cache: "reload" });
+      if (response.ok) await cache.put(APP_SHELL, response);
+    } catch {}
+  })());
+});
+
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
@@ -7,26 +19,53 @@ self.addEventListener("activate", event => {
     await self.clients.claim();
   })());
 });
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+
   if (url.origin === self.location.origin) {
-    if (request.mode === "navigate") {
+    const isStaticAsset = url.pathname.includes("/_next/static/") ||
+      /\.(?:js|css|woff2?|ttf|svg|png|jpg|jpeg|webp|ico)$/i.test(url.pathname);
+
+    if (isStaticAsset) {
       event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(request);
+        if (cached) return cached;
         try {
           const response = await fetch(request);
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
+          if (response.ok) await cache.put(request, response.clone());
           return response;
         } catch {
-          const cached = await caches.match(request);
-          return cached || await caches.match(new URL("./", self.registration.scope).toString()) || new Response("<!doctype html><html><head><meta name=viewport content=\\"width=device-width,initial-scale=1\\"><title>HifzNexa offline</title></head><body><h1>HifzNexa</h1><p>You are offline. Open a page you have visited before or reconnect to the internet.</p></body></html>", {headers: {"Content-Type": "text/html; charset=utf-8"}});
+          return new Response("", { status: 503, statusText: "Offline asset unavailable" });
         }
       })());
+      return;
+    }
+
+    if (request.mode === "navigate") {
+      event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        try {
+          const response = await fetch(request);
+          if (response.ok) await cache.put(request, response.clone());
+          return response;
+        } catch {
+          const cached = await cache.match(request);
+          if (cached) return cached;
+          const root = await cache.match(APP_SHELL);
+          return root || new Response("<!doctype html><html><head><meta name=viewport content=\\"width=device-width,initial-scale=1\\"><title>HifzNexa offline</title></head><body><h1>HifzNexa</h1><p>You are offline. Reconnect to open pages you have not visited yet.</p></body></html>", {
+            headers: { "Content-Type": "text/html; charset=utf-8" }
+          });
+        }
+      })());
+      return;
     }
     return;
   }
+
   if (url.hostname === "api.alquran.cloud") {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -35,8 +74,8 @@ self.addEventListener("fetch", event => {
         if (response.ok) cache.put(request, response.clone());
         return response;
       }).catch(() => null);
-      return cached || await network || new Response(JSON.stringify({code: 503, status: "OFFLINE", data: null}), {
-        status: 503, headers: {"Content-Type": "application/json"}
+      return cached || await network || new Response(JSON.stringify({ code: 503, status: "OFFLINE", data: null }), {
+        status: 503, headers: { "Content-Type": "application/json" }
       });
     })());
   }

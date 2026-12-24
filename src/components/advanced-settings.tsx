@@ -6,9 +6,9 @@ import {appPath} from "@/lib/site";
 import {BookOpen,Headphones,Mic,HardDrive,ShieldCheck,Info,Save,RefreshCw} from "lucide-react";
 
 type Preferences={
- quranTranslation:"ur"|"en";arabicFontScale:number;voiceLanguage:string;voiceMode:"ayah"|"continuous";voiceAutoReveal:boolean;voiceKeepRecording:boolean;
+ quranTranslation:"ur"|"en";arabicFontScale:number;voiceLanguage:string;voiceMode:"ayah"|"continuous";
 };
-const defaults:Preferences={quranTranslation:"ur",arabicFontScale:1.75,voiceLanguage:"ar-SA",voiceMode:"ayah",voiceAutoReveal:false,voiceKeepRecording:false};
+const defaults:Preferences={quranTranslation:"ur",arabicFontScale:1.75,voiceLanguage:"ar-SA",voiceMode:"ayah"};
 const card="rounded-2xl border border-[var(--line)] bg-white p-5 md:p-6 dark:bg-[var(--surface)]";
 const label="mt-4 block text-sm font-semibold";
 const input="control mt-2 w-full rounded-xl p-3";
@@ -58,7 +58,7 @@ export function AdvancedSettings({userId}:{userId:string}){
    if(settingsError)throw settingsError;if(audioError)throw audioError;
    localStorage.setItem("hifznexa-quran-translation",prefs.quranTranslation);
    localStorage.setItem("hifznexa-quran-font-scale",String(prefs.arabicFontScale));
-   localStorage.setItem("hifznexa-speech-language",prefs.voiceLanguage);
+   localStorage.setItem("hifznexa-speech-language",prefs.voiceLanguage);localStorage.setItem("hifznexa-voice-mode",prefs.voiceMode);
    if(qari==="auto")localStorage.removeItem("hifznexa-qari-code");else localStorage.setItem("hifznexa-qari-code",qari);
    localStorage.setItem("hifznexa-audio-speed",String(speed));localStorage.setItem("hifznexa-audio-repeat",String(repeat));
    setMessage("Quran, audio and voice preferences saved to your account.");
@@ -81,7 +81,7 @@ export function AdvancedSettings({userId}:{userId:string}){
    <p className="mt-2 text-xs text-slate-500">The selected translation and Arabic text size are applied to the Quran reader on this device.</p>
   </section>
   <section className={card}><div className="flex items-center gap-2"><Headphones size={19}/><h2 className="font-bold">Audio & Qari</h2></div>
-   <label className={label}>Default Qari<select value={qari} onChange={e=>setQari(e.target.value)} className={input}><option value="auto">Automatic · app default</option><option value="special:luhaidan">Muhammad Al-Luhaidan</option><option value="special:hamza-boudib">Hamza Budib · partial audio</option></select></label>
+   <label className={label}>Default Qari<select value={qari} onChange={e=>setQari(e.target.value)} className={input}><option value="auto">Automatic · app default</option><option value="special:luhaidan">Muhammad Al-Luhaidan</option></select></label>
    <label className={label}>Default playback speed<select value={speed} onChange={e=>setSpeed(Number(e.target.value))} className={input}><option value="0.5">0.5×</option><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
    <label className={label}>Default ayah repeat<select value={repeat} onChange={e=>setRepeat(Number(e.target.value))} className={input}><option value="1">Once</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option></select></label>
    <p className="mt-2 text-xs text-slate-500">Hamza Budib has partial Surah coverage. The Audio page will still show only his available Surahs.</p>
@@ -89,8 +89,6 @@ export function AdvancedSettings({userId}:{userId:string}){
   <section className={card}><div className="flex items-center gap-2"><Mic size={19}/><h2 className="font-bold">Voice Hifz</h2></div>
    <label className={label}>Arabic speech recognition language<select value={prefs.voiceLanguage} onChange={e=>patch("voiceLanguage",e.target.value)} className={input}><option value="ar-SA">Arabic · Saudi Arabia</option><option value="ar-EG">Arabic · Egypt</option><option value="ar-AE">Arabic · UAE</option></select></label>
    <label className={label}>Practice session mode<select value={prefs.voiceMode} onChange={e=>patch("voiceMode",e.target.value as Preferences["voiceMode"])} className={input}><option value="ayah">Ayah by ayah</option><option value="continuous">Continuous recitation</option></select></label>
-   <label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={prefs.voiceAutoReveal} onChange={e=>patch("voiceAutoReveal",e.target.checked)}/> Reveal ayah text automatically when starting a session</label>
-   <label className="mt-3 flex items-center gap-3 text-sm"><input type="checkbox" checked={prefs.voiceKeepRecording} onChange={e=>patch("voiceKeepRecording",e.target.checked)}/> Keep recording controls visible during practice</label>
    <p className="mt-2 text-xs text-slate-500">Voice recognition depends on browser support and microphone permission. It is a practice aid, not an AI Tajweed or makharij certification.</p>
   </section>
   <section className={card}><div className="flex items-center gap-2"><HardDrive size={19}/><h2 className="font-bold">Offline & storage</h2></div><p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{storage}</p><button onClick={()=>void clearOffline()} className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm font-semibold"><RefreshCw size={16}/> Clear downloaded Quran from this device</button><p className="mt-2 text-xs text-slate-500">This removes offline Quran copies only. It does not delete cloud Hifz progress, bookmarks or account settings.</p></section>

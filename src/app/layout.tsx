@@ -45,7 +45,6 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
-  applicationName: "HifzNexa",
   appleWebApp: { capable: true, title: "HifzNexa", statusBarStyle: "default" },
   manifest: "/manifest.json",
   icons: {

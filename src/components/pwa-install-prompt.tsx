@@ -9,6 +9,8 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+const ANDROID_APK_URL = "https://github.com/HifzNexa/HifzNexa/releases/download/android-latest/HifzNexa.apk";
+
 export function PwaInstallPrompt() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
@@ -34,7 +36,6 @@ export function PwaInstallPrompt() {
       return;
     }
 
-    // Always expose the install action. The native prompt event may arrive later.
     setVisible(true);
 
     const onBeforeInstallPrompt = (event: Event) => {
@@ -70,34 +71,26 @@ export function PwaInstallPrompt() {
   }, []);
 
   async function install() {
-    if (installPrompt) {
-      try {
-        await installPrompt.prompt();
-        const choice = await installPrompt.userChoice;
-        if (choice.outcome === "accepted") {
-          setVisible(false);
-          setInstalled(true);
-        } else {
-          setMessage("Installation cancel ho gayi. Jab chahein dobara Install dabayein.");
-        }
-      } catch {
-        setMessage("Chrome ka install prompt abhi available nahi. Page ko Chrome mein khol kar kuch dair baad dobara try karein.");
-      } finally {
-        setInstallPrompt(null);
-      }
+    if (!installPrompt) {
+      setMessage(
+        "Is browser ne abhi direct PWA install prompt nahi diya. Android ke liye 'Download Android App' button se APK hasil karein. Laptop par browser ka install prompt available hone par yahi button app install karega."
+      );
       return;
     }
 
-    const androidDevice = /Android/i.test(navigator.userAgent);
-    const isChrome = /Chrome\//i.test(navigator.userAgent) && !/Edg\//i.test(navigator.userAgent);
-    const isDesktop = !androidDevice && !/iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-    if (androidDevice && isChrome) {
-      setMessage("Chrome abhi direct install prompt provide nahi kar raha. Chrome menu (⋮) mein 'Install app' ya 'Add to Home screen' option check karein; option available hote hi yahan direct prompt khul jayega.");
-    } else if (isDesktop) {
-      setMessage("Is browser mein install prompt abhi available nahi. Chrome/Edge ke address bar mein install icon aaye to us par click karein.");
-    } else {
-      setMessage("Is browser mein app installation prompt available nahi.");
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === "accepted") {
+        setVisible(false);
+        setInstalled(true);
+      } else {
+        setMessage("Installation cancel ho gayi. Jab chahein dobara Install dabayein.");
+      }
+    } catch {
+      setMessage("Browser ka install prompt abhi available nahi. Android APK download button neeche maujood hai.");
+    } finally {
+      setInstallPrompt(null);
     }
   }
 
@@ -112,26 +105,25 @@ export function PwaInstallPrompt() {
         <Smartphone size={20} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold">HifzNexa App install karein</p>
+        <p className="text-sm font-bold">HifzNexa App download karein</p>
         <p className="mt-0.5 text-xs opacity-80">
-          Android mobile ya laptop par HifzNexa ko app ki tarah install karein.
+          Android mobile ke liye asli app (APK) seedha download karein. Laptop par PWA install option bhi try kar sakte hain.
         </p>
         {message && <p role="status" className="mt-2 text-xs font-medium">{message}</p>}
       </div>
-      {isAndroid ? (
-        <a
-          href="https://github.com/HifzNexa/HifzNexa/releases/download/android-latest/HifzNexa.apk"
-          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900"
-          download
-        >
-          <Download size={16} /> Download Android App
-        </a>
-      ) : (
+      <a
+        href={ANDROID_APK_URL}
+        className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900"
+        download
+      >
+        <Download size={16} /> Download Android App
+      </a>
+      {!isAndroid && (
         <button
           onClick={() => void install()}
-          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900"
+          className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-emerald-800 px-4 py-2.5 text-sm font-bold text-emerald-900 hover:bg-emerald-100 dark:text-emerald-50 dark:hover:bg-emerald-900"
         >
-          <Download size={16} /> Install App
+          <Smartphone size={16} /> Install on Laptop
         </button>
       )}
       <button

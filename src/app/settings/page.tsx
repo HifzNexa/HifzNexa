@@ -1,2 +1,85 @@
-"use client"; 
-import {useEffect,useState} from "react"; import {Shell} from "@/components/shell"; import {createClient} from "@/lib/supabase/client"; export default function Settings(){const [lang,L]=useState("en"),[target,T]=useState(5),[revision,R]=useState(10),[msg,M]=useState("");useEffect(()=>{(async()=>{const db=createClient();const {data:{user}}=await db.auth.getUser();if(!user)return;const [{data:p},{data:s}]=await Promise.all([db.from("profiles").select("preferred_language").eq("id",user.id).maybeSingle(),db.from("user_settings").select("*").eq("user_id",user.id).maybeSingle()]);if(p)L(p.preferred_language);if(s){T(s.daily_new_ayah_target);R(s.daily_revision_target)}})()},[]);async function save(){const db=createClient();const {data:{user}}=await db.auth.getUser();if(!user)return;const x=await db.from("profiles").update({preferred_language:lang}).eq("id",user.id);const y=await db.from("user_settings").upsert({user_id:user.id,daily_new_ayah_target:target,daily_revision_target:revision},{onConflict:"user_id"});M(x.error?.message??y.error?.message??"Settings saved.")}return <Shell><div className="mx-auto max-w-3xl px-5 py-8 md:px-10"><h1 className="text-3xl font-black">Settings</h1><div className="mt-6 space-y-5 rounded-2xl border bg-white p-6"><label className="block text-sm font-semibold">Language<select value={lang} onChange={e=>L(e.target.value)} className="mt-2 w-full rounded-xl border p-3"><option value="en">English</option><option value="ur">اردو</option><option value="ar">العربية</option></select></label><label className="block text-sm font-semibold">Daily new ayah target: {target}<input type="range" min="1" max="30" value={target} onChange={e=>T(+e.target.value)} className="mt-3 block w-full"/></label><label className="block text-sm font-semibold">Daily revision target: {revision}<input type="range" min="0" max="100" value={revision} onChange={e=>R(+e.target.value)} className="mt-3 block w-full"/></label><button onClick={save} className="w-full rounded-xl bg-emerald-900 p-3 font-bold text-white">Save settings</button>{msg&&<p role="status" className="text-sm text-emerald-800">{msg}</p>}</div></div></Shell>}
+"use client";
+import {useEffect,useState} from "react";
+import {Shell} from "@/components/shell";
+import {createClient} from "@/lib/supabase/client";
+import {appPath} from "@/lib/site";
+import {Bell,Download,LogOut,Save,ShieldCheck} from "lucide-react";
+
+export default function Settings(){
+ const [name,setName]=useState("");
+ const [lang,setLang]=useState("en");
+ const [target,setTarget]=useState(5);
+ const [revision,setRevision]=useState(10);
+ const [theme,setTheme]=useState<"light"|"dark">("light");
+ const [reminders,setReminders]=useState(false);
+ const [reminderTime,setReminderTime]=useState("19:00");
+ const [loading,setLoading]=useState(true);
+ const [saving,setSaving]=useState(false);
+ const [msg,setMsg]=useState("");
+ const [userId,setUserId]=useState("");
+ useEffect(()=>{
+  let live=true;
+  (async()=>{
+   try{
+    const db=createClient();const {data:{user}}=await db.auth.getUser();
+    if(!user){window.location.replace(appPath("/login/"));return}
+    setUserId(user.id);
+    const [{data:p,error:pe},{data:s,error:se}]=await Promise.all([
+     db.from("profiles").select("display_name,preferred_language").eq("id",user.id).maybeSingle(),
+     db.from("user_settings").select("daily_new_ayah_target,daily_revision_target,theme,reminder_enabled,reminder_time").eq("user_id",user.id).maybeSingle()
+    ]);
+    if(pe)throw pe;if(se)throw se;
+    if(!live)return;
+    setName(p?.display_name??"");setLang(p?.preferred_language??"en");
+    if(s){setTarget(s.daily_new_ayah_target);setRevision(s.daily_revision_target);setTheme(s.theme==="dark"?"dark":"light");setReminders(!!s.reminder_enabled);setReminderTime((s.reminder_time??"19:00").slice(0,5))}
+   }catch(e){if(live)setMsg(e instanceof Error?e.message:"Could not load your settings.")}
+   finally{if(live)setLoading(false)}
+  })();
+  return()=>{live=false};
+ },[]);
+ async function save(){
+  if(!userId)return;
+  setSaving(true);setMsg("");
+  try{
+   const db=createClient();
+   const [{error:profileError},{error:settingsError}]=await Promise.all([
+    db.from("profiles").upsert({id:userId,display_name:name.trim(),preferred_language:lang},{onConflict:"id"}),
+    db.from("user_settings").upsert({user_id:userId,daily_new_ayah_target:target,daily_revision_target:revision,theme,reminder_enabled:reminders,reminder_time:reminders?reminderTime:null},{onConflict:"user_id"})
+   ]);
+   if(profileError)throw profileError;if(settingsError)throw settingsError;
+   localStorage.setItem("hifznexa-language",lang);localStorage.setItem("hifznexa-theme",theme);
+   document.documentElement.classList.toggle("dark",theme==="dark");
+   setMsg("Your settings have been saved.");
+  }catch(e){setMsg(e instanceof Error?e.message:"Could not save settings.")}
+  finally{setSaving(false)}
+ }
+ async function enableNotifications(){
+  if(!("Notification" in window)){setMsg("This browser does not support notifications.");return}
+  const permission=await Notification.requestPermission();
+  if(permission==="granted"){setReminders(true);setMsg("Browser notification permission granted. A scheduled background reminder is not active yet; your reminder preference will be saved.")}
+  else setMsg("Notification permission was not granted. You can change it in browser settings.");
+ }
+ async function exportData(){
+  const db=createClient();
+  const tables=["user_ayah_progress","user_bookmarks","user_revision_records","daily_plans"];
+  const results=await Promise.all(tables.map(async table=>{const {data,error}=await db.from(table).select("*").eq("user_id",userId);if(error)throw error;return [table,data??[]] as const}));
+  const payload={exportedAt:new Date().toISOString(),product:"HifzNexa",data:Object.fromEntries(results)};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="hifznexa-backup.json";a.click();URL.revokeObjectURL(url);
+  setMsg("Your Hifz data backup has been prepared.");
+ }
+ async function signOut(){await createClient().auth.signOut();window.location.href=appPath("/")}
+ return <Shell><div className="mx-auto max-w-3xl px-5 py-8 md:px-10">
+  <p className="text-sm font-semibold text-emerald-700">YOUR ACCOUNT</p><h1 className="mt-2 text-3xl font-black">Profile & settings</h1><p className="mt-2 text-slate-500">Manage your Hifz routine, language and app appearance.</p>
+  {loading?<p className="mt-6 text-sm text-slate-500">Loading settings…</p>:<div className="mt-6 space-y-5">
+   <section className="rounded-2xl border bg-white p-5 md:p-6"><h2 className="font-bold">Profile</h2><label className="mt-4 block text-sm font-semibold">Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={60} placeholder="Your name" className="control mt-2 w-full rounded-xl p-3"/></label><label className="mt-4 block text-sm font-semibold">App language<select value={lang} onChange={e=>setLang(e.target.value)} className="control mt-2 w-full rounded-xl p-3"><option value="en">English</option><option value="ur">اردو</option><option value="ar">العربية</option></select></label></section>
+   <section className="rounded-2xl border bg-white p-5 md:p-6"><h2 className="font-bold">Daily Hifz targets</h2><label className="mt-4 block text-sm font-semibold">New ayahs each day: {target}<input type="range" min="1" max="100" value={target} onChange={e=>setTarget(+e.target.value)} className="mt-3 block w-full accent-emerald-800"/></label><label className="mt-5 block text-sm font-semibold">Revision ayahs each day: {revision}<input type="range" min="0" max="500" value={revision} onChange={e=>setRevision(+e.target.value)} className="mt-3 block w-full accent-emerald-800"/></label></section>
+   <section className="rounded-2xl border bg-white p-5 md:p-6"><h2 className="font-bold">Appearance</h2><div className="mt-4 grid grid-cols-2 gap-3"><button onClick={()=>setTheme("light")} className={`rounded-xl border p-4 text-sm font-semibold ${theme==="light"?"border-emerald-700 bg-emerald-50 text-emerald-900":"control"}`}>☀️ Light mode</button><button onClick={()=>setTheme("dark")} className={`rounded-xl border p-4 text-sm font-semibold ${theme==="dark"?"border-emerald-700 bg-emerald-900 text-white":"control"}`}>🌙 Dark mode</button></div></section>
+   <section className="rounded-2xl border bg-white p-5 md:p-6"><div className="flex items-center gap-2"><Bell size={18}/><h2 className="font-bold">Reminder preference</h2></div><label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={reminders} onChange={e=>setReminders(e.target.checked)}/> Enable reminder preference</label><label className="mt-4 block text-sm font-semibold">Preferred reminder time<input type="time" value={reminderTime} onChange={e=>setReminderTime(e.target.value)} className="control mt-2 w-full rounded-xl p-3"/></label><button onClick={()=>void enableNotifications()} className="mt-3 rounded-xl border px-4 py-2 text-sm font-semibold">Allow browser notifications</button><p className="mt-2 text-xs text-slate-500">This stores your preference and requests browser permission. Background scheduled notifications are not enabled by this setting.</p></section>
+   <section className="rounded-2xl border bg-white p-5 md:p-6"><div className="flex items-center gap-2"><ShieldCheck size={18}/><h2 className="font-bold">Privacy & backup</h2></div><p className="mt-2 text-sm text-slate-500">Your personal Hifz records are protected by Supabase Row Level Security.</p><button onClick={()=>void exportData().catch(e=>setMsg(e instanceof Error?e.message:"Backup failed."))} className="mt-4 inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold"><Download size={16}/> Export my Hifz backup</button></section>
+   <button onClick={()=>void save()} disabled={saving} className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-900 p-3.5 font-bold text-white disabled:opacity-50"><Save size={17}/>{saving?"Saving…":"Save settings"}</button>
+   <button onClick={()=>void signOut()} className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 p-3 text-sm font-semibold text-rose-700"><LogOut size={16}/> Sign out</button>
+   {msg&&<p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{msg}</p>}
+  </div>}
+ </div></Shell>;
+}

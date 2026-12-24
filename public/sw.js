@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
           return response;
         } catch {
           const cached = await caches.match(request);
-          return cached || caches.match(new URL("./", self.registration.scope).toString());
+          return cached || await caches.match(new URL("./", self.registration.scope).toString()) || new Response("<!doctype html><html><head><meta name=viewport content=\\"width=device-width,initial-scale=1\\"><title>HifzNexa offline</title></head><body><h1>HifzNexa</h1><p>You are offline. Open a page you have visited before or reconnect to the internet.</p></body></html>", {headers: {"Content-Type": "text/html; charset=utf-8"}});
         }
       })());
     }

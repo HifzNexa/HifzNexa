@@ -66,7 +66,7 @@ self.addEventListener("fetch", event => {
           const cached = await cache.match(request);
           if (cached) return cached;
           const root = await cache.match(APP_SHELL);
-          return root || new Response("<!doctype html><html><head><meta name=viewport content=\\"width=device-width,initial-scale=1\\"><title>HifzNexa offline</title></head><body><h1>HifzNexa</h1><p>You are offline. Reconnect to open pages you have not visited yet.</p></body></html>", {
+          return root || new Response("<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><title>HifzNexa offline</title></head><body><h1>HifzNexa</h1><p>You are offline. Reconnect to open pages you have not visited yet.</p></body></html>", {
             headers: { "Content-Type": "text/html; charset=utf-8" }
           });
         }

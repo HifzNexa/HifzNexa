@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {Shell} from "@/components/shell";
-import {Play,Pause,SkipBack,SkipForward,Repeat,Headphones} from "lucide-react";
+import {Play,Pause,SkipBack,SkipForward,Headphones} from "lucide-react";
 
 type Reciter={id:string;name:string};
 type AudioAyah={numberInSurah:number;audio:string; text:string};
@@ -35,7 +35,7 @@ export default function AudioPage(){
     if(!response.ok)throw new Error("Recitation service is temporarily unavailable.");
     const json=await response.json();
     if(json.code!==200||!Array.isArray(json.data?.ayahs))throw new Error("No audio was returned for this reciter.");
-    if(active){setAyahs(json.data.ayahs);setRemaining(repeat)}
+    if(active){setAyahs(json.data.ayahs);setRemaining(1)}
    }catch(e){if(active)setError(e instanceof Error?e.message:"Could not load recitation.");}
    finally{if(active)setLoading(false)}
   }

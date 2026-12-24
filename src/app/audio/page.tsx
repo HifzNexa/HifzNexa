@@ -43,6 +43,7 @@ function portraitFor(r:Reciter){
   [/fares.*abbad|faris.*abbad|فارس عباد/,"https://quranonline.net/wp-content/uploads/2020/09/fares-abbad-150x150-1.jpg"],
   [/salah.*bukhatir|bukhatir|بوخاطر/,"https://www.assabile.com/media/photo/full_size/salah-bukhatir-538.jpg"],
   [/muhammad.*ayyub|muhammad.?ayub|أيوب/,commons("Jinazah(Funeral) of Ali Abdullah Jaber led by Muhammad Ayyub (cropped).jpg")],
+  [/ibrahim.*akhdar|al-akhdar|الأخضر/,"https://storage.googleapis.com/way2quran_storage/imgs/ibrahim-al-akhdar.png"],
  ];
  return portraits.find(([pattern])=>pattern.test(n))?.[1]??"";
 }

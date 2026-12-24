@@ -6,8 +6,6 @@ type Surah={number:number,name:string,englishName:string,englishNameTranslation:
 type Ayah={numberInSurah:number,juz:number,text:string,english?:string,urdu?:string};
 type Edition={ayahs:Ayah[]};
 type ApiResponse={code:number,data:Edition[]};
-type Progress={surah_number:number,ayah_number:number,status:string};
-type Bookmark={surah_number:number,ayah_number:number};
 const API="https://api.alquran.cloud/v1";
 export default function Quran(){
  const db=useMemo(()=>createClient(),[]);

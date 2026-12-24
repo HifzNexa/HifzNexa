@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Smartphone, X, CheckCircle2 } from "lucide-react";
+import { Download, Smartphone, X } from "lucide-react";
 import { appPath } from "@/lib/site";
 
 type InstallPromptEvent = Event & {
@@ -14,8 +14,10 @@ export function PwaInstallPrompt() {
   const [visible, setVisible] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [message, setMessage] = useState("");
+  const [isAndroid, setIsAndroid] = useState(false);
 
   useEffect(() => {
+    setIsAndroid(/Android/i.test(navigator.userAgent));
     if ("serviceWorker" in navigator) {
       void navigator.serviceWorker
         .register(appPath("/sw.js"), { scope: appPath("/") })
@@ -90,7 +92,7 @@ export function PwaInstallPrompt() {
     const isChrome = /Chrome\//i.test(navigator.userAgent) && !/Edg\//i.test(navigator.userAgent);
     const isDesktop = !isAndroid && !/iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-    if (isAndroid && isChrome) {
+    if (androidDevice && isChrome) {
       setMessage("Chrome abhi direct install prompt provide nahi kar raha. Chrome menu (⋮) mein 'Install app' ya 'Add to Home screen' option check karein; option available hote hi yahan direct prompt khul jayega.");
     } else if (isDesktop) {
       setMessage("Is browser mein install prompt abhi available nahi. Chrome/Edge ke address bar mein install icon aaye to us par click karein.");
@@ -116,13 +118,22 @@ export function PwaInstallPrompt() {
         </p>
         {message && <p role="status" className="mt-2 text-xs font-medium">{message}</p>}
       </div>
-      <button
-        onClick={() => void install()}
-        className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900"
-      >
-        {installed ? <CheckCircle2 size={16} /> : <Download size={16} />}
-        Install App
-      </button>
+      {isAndroid ? (
+        <a
+          href="https://github.com/HifzNexa/HifzNexa/releases/download/android-latest/HifzNexa.apk"
+          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900"
+          download
+        >
+          <Download size={16} /> Download Android App
+        </a>
+      ) : (
+        <button
+          onClick={() => void install()}
+          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900"
+        >
+          <Download size={16} /> Install App
+        </button>
+      )}
       <button
         onClick={() => setVisible(false)}
         aria-label="Close install suggestion"

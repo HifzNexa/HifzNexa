@@ -1,5 +1,6 @@
 import type {Metadata,Viewport} from "next";
 import "./globals.css";
+import {PwaInstallPrompt} from "@/components/pwa-install-prompt";
 
 export const metadata:Metadata={
  title:"HifzNexa — Your Quran Memorization Journey",
@@ -11,5 +12,5 @@ export const metadata:Metadata={
 };
 export const viewport:Viewport={themeColor:"#155c43",width:"device-width",initialScale:1};
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="en"><body>{children}</body></html>;
+ return <html lang="en"><body><PwaInstallPrompt/>{children}</body></html>;
 }

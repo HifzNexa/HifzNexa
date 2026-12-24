@@ -44,7 +44,7 @@ export function Shell({children}:{children:React.ReactNode}){
   const savedTheme=localStorage.getItem("hifznexa-theme");
   const savedLang=localStorage.getItem("hifznexa-language");
   const savedSidebar=localStorage.getItem("hifznexa-sidebar-collapsed");
-  if(savedTheme==="dark"){setTheme("dark");document.documentElement.classList.add("dark")}
+  if(savedTheme==="dark"){setTheme("dark");document.documentElement.classList.add("dark")}else if(savedTheme==="system"){const dark=window.matchMedia("(prefers-color-scheme: dark)").matches;setTheme(dark?"dark":"light");document.documentElement.classList.toggle("dark",dark)}
   if(savedLang==="ur"||savedLang==="ar"){setLang(savedLang);document.documentElement.lang=savedLang;document.documentElement.dir="rtl"}else{document.documentElement.lang="en";document.documentElement.dir="ltr"}
   if(savedSidebar==="yes")setCollapsed(true);
   const db=createClient();

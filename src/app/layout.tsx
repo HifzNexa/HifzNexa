@@ -8,9 +8,9 @@ export const metadata:Metadata={
  applicationName:"HifzNexa",
  appleWebApp:{capable:true,title:"HifzNexa",statusBarStyle:"default"},
  manifest:"/manifest.json",
- icons:{icon:"/icon.svg",shortcut:"/icon.svg",apple:"/icon.svg"}
+ icons:{icon:[{url:"/icon.svg",type:"image/svg+xml"}],shortcut:"/icon.svg",apple:"/icon.svg"}
 };
-export const viewport:Viewport={themeColor:"#155c43",width:"device-width",initialScale:1};
+export const viewport:Viewport={themeColor:"#064b37",width:"device-width",initialScale:1};
 export default function RootLayout({children}:{children:React.ReactNode}){
  return <html lang="en"><body><PwaInstallPrompt/>{children}</body></html>;
 }

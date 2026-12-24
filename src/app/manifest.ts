@@ -1,1 +1,0 @@
-import type {MetadataRoute} from "next"; export default function manifest():MetadataRoute.Manifest{return {name:"HifzNexa",short_name:"HifzNexa",description:"A free personal Quran memorization companion",start_url:"/dashboard",display:"standalone",background_color:"#f6f8f5",theme_color:"#155c43",icons:[]}}

@@ -28,5 +28,4 @@ button,a{-webkit-tap-highlight-color:transparent}
 .dark .text-emerald-700{color:#8bc5a0!important}
 .dark .nav-link{color:#c1d2c7}.dark .nav-link:hover{background:#203c2e;color:#b9e2c5}
 .dark .nav-active{background:#236346;color:white}
-.dark .bg-\\[\\#e8f1eb\\]{background:#203c2e!important}
 .dark input,.dark select,.dark textarea{background:var(--surface);color:var(--ink);border-color:var(--line)}

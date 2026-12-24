@@ -39,6 +39,28 @@ export function Shell({children}:{children:React.ReactNode}){
    if(profile?.display_name)setDisplayName(profile.display_name);
   }).catch(()=>undefined);
  },[]);
+ useEffect(()=>{
+  let timer:number|undefined;let active=true;
+  (async()=>{
+   try{
+    if(!("Notification" in window)||Notification.permission!=="granted")return;
+    const db=createClient();const {data:{user}}=await db.auth.getUser();if(!user||!active)return;
+    const {data}=await db.from("user_settings").select("reminder_enabled,reminder_time").eq("user_id",user.id).maybeSingle();
+    if(!active||!data?.reminder_enabled||!data.reminder_time)return;
+    const check=()=>{
+     const now=new Date();const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+     const time=[String(now.getHours()).padStart(2,"0"),String(now.getMinutes()).padStart(2,"0")].join(":");
+     const key="hifznexa-reminder-shown-"+date;
+     if(time===String(data.reminder_time).slice(0,5)&&localStorage.getItem(key)!=="yes"){
+      new Notification("HifzNexa · Time for revision",{body:"Your daily Sabaq, Sabqi and Manzil are waiting. Take a small step today."});
+      localStorage.setItem(key,"yes");
+     }
+    };
+    check();timer=window.setInterval(check,30000);
+   }catch{return}
+  })();
+  return()=>{active=false;if(timer!==undefined)window.clearInterval(timer)};
+ },[]);
  function toggleTheme(){const next=theme==="light"?"dark":"light";setTheme(next);localStorage.setItem("hifznexa-theme",next);document.documentElement.classList.toggle("dark",next==="dark")}
  function changeLanguage(value:string){setLang(value);localStorage.setItem("hifznexa-language",value)}
  async function signOut(){await createClient().auth.signOut();window.location.href=appPath("/")}

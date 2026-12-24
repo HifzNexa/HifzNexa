@@ -29,8 +29,6 @@ export function PwaInstallPrompt() {
 
     try {
       dismissed = localStorage.getItem("hifznexa-install-dismissed") === "yes";
-      alreadyInstalled =
-        alreadyInstalled || localStorage.getItem("hifznexa-installed") === "yes";
     } catch {
       // Storage can be unavailable in private browsing.
     }
@@ -51,11 +49,6 @@ export function PwaInstallPrompt() {
       setInstalled(true);
       setVisible(false);
       setInstallPrompt(null);
-      try {
-        localStorage.setItem("hifznexa-installed", "yes");
-      } catch {
-        // Installation still succeeds when storage is unavailable.
-      }
     };
 
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);

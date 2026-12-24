@@ -61,7 +61,7 @@ export default function Settings(){
  }
  async function exportData(){
   const db=createClient();
-  const tables=["user_ayah_progress","user_bookmarks","user_revision_records","daily_plans"];
+  const tables=["user_ayah_progress","user_bookmarks","user_revision_records","daily_plans","user_hifz_journal"];
   const results=await Promise.all(tables.map(async table=>{const {data,error}=await db.from(table).select("*").eq("user_id",userId);if(error)throw error;return [table,data??[]] as const}));
   const payload={exportedAt:new Date().toISOString(),product:"HifzNexa",data:Object.fromEntries(results)};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});

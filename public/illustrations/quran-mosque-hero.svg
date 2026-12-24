@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" fill="none">
+<defs><linearGradient id="bg" x1="90" y1="30" x2="800" y2="540" gradientUnits="userSpaceOnUse"><stop stop-color="#174F3B"/><stop offset="1" stop-color="#092D24"/></linearGradient><linearGradient id="gold" x1="350" y1="80" x2="670" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#F7E6B5"/><stop offset="1" stop-color="#C99B45"/></linearGradient><pattern id="stars" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M26 4 29 21 46 26 29 31 26 48 21 31 4 26 21 21Z" stroke="#D9BC79" stroke-opacity=".16"/></pattern></defs>
+<rect width="900" height="560" rx="38" fill="url(#bg)"/><rect width="900" height="560" rx="38" fill="url(#stars)"/>
+<circle cx="710" cy="125" r="54" fill="#F4DFAB" fill-opacity=".16"/><path d="M731 76a57 57 0 1 0 38 95 52 52 0 0 1-38-95Z" fill="#F5DEAA"/>
+<path d="M0 455c130-50 219-35 336 0s252 56 564-8v113H0Z" fill="#061F19" fill-opacity=".45"/>
+<g fill="#0A2B22" stroke="url(#gold)" stroke-width="3"><path d="M125 430V300c0-58 47-105 105-105s105 47 105 105v130Z"/><path d="M145 300c0-47 38-85 85-85s85 38 85 85"/><path d="M374 430V270c0-76 62-138 138-138s138 62 138 138v160Z"/><path d="M399 270c0-62 51-113 113-113s113 51 113 113"/><path d="M680 430V320c0-43 35-78 78-78s78 35 78 78v110Z"/></g>
+<g fill="#F2D99C"><path d="M228 163v-38h8v38l-4 10Z"/><path d="M508 98V53h8v45l-4 12Z"/><path d="M754 222v-34h8v34l-4 10Z"/></g>
+<g stroke="url(#gold)" stroke-width="3" fill="#0B3025"><path d="M185 430v-84a45 45 0 0 1 90 0v84"/><path d="M442 430V305a70 70 0 0 1 140 0v125"/><path d="M720 430v-68a38 38 0 0 1 76 0v68"/></g>
+<g fill="#F2D99C"><circle cx="230" cy="346" r="5"/><circle cx="512" cy="303" r="6"/><circle cx="758" cy="360" r="5"/></g>
+<path d="M320 455c36-20 75-20 112 0M300 476c54-32 116-32 170 0" stroke="#E9D39C" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+<g transform="translate(365 365) rotate(-7)"><path d="M0 35c38-24 78-24 116 0v72c-38-24-78-24-116 0Z" fill="#F8F0D9" stroke="#D6B66E" stroke-width="3"/><path d="M116 35c38-24 78-24 116 0v72c-38-24-78-24-116 0Z" fill="#FFF9E9" stroke="#D6B66E" stroke-width="3"/><path d="M116 35v72" stroke="#C49A4D" stroke-width="3"/><path d="M22 52c22-9 42-8 64 2M22 68c22-9 42-8 64 2M138 52c22-9 42-8 64 2M138 68c22-9 42-8 64 2" stroke="#B68B45" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>
+<g fill="#F5E7C4" font-family="Georgia,serif"><text x="56" y="82" font-size="18" letter-spacing="4">YOUR PERSONAL QURAN JOURNEY</text><text x="56" y="125" font-size="30">One ayah at a time.</text></g>
+</svg>

@@ -4,7 +4,7 @@ import {usePathname} from "next/navigation";
 import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {appPath} from "@/lib/site";
-import {BookOpen,CalendarDays,ChartNoAxesCombined,House,BookmarkCheck,LogOut,Settings,Brain,Headphones,Moon,Sun,Languages,UserRound,LayoutGrid} from "lucide-react";
+import {BookOpen,CalendarDays,ChartNoAxesCombined,House,BookmarkCheck,LogOut,Settings,Brain,Headphones,Mic,Moon,Sun,Languages,UserRound,LayoutGrid} from "lucide-react";
 
 const nav=[
  {href:"/dashboard",label:"Home",ur:"صفحہ اول",ar:"الرئيسية",icon:House},
@@ -12,6 +12,7 @@ const nav=[
  {href:"/my-hifz",label:"My Hifz",ur:"میرا حفظ",ar:"حفظي",icon:BookmarkCheck},
  {href:"/planner",label:"Planner",ur:"منصوبہ",ar:"الخطة",icon:CalendarDays},
  {href:"/self-test",label:"Self-test",ur:"آزمائش",ar:"اختبار",icon:Brain},
+ {href:"/voice-coach",label:"Voice Coach",ur:"آواز",ar:"مدرب الصوت",icon:Mic},
  {href:"/audio",label:"Audio",ur:"تلاوت",ar:"التلاوة",icon:Headphones},
  {href:"/progress",label:"Progress",ur:"ترقی",ar:"التقدم",icon:ChartNoAxesCombined}
 ];

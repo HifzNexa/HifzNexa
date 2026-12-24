@@ -49,7 +49,7 @@ export default function HifzHealth(){
  const memorized=progress.filter(row=>row.status==="memorized").length;
  const tracked=progress.length;
  const label=score===null?"Not enough data":score>=85?"Consistent":score>=65?"Building strength":score>=40?"Needs attention":"Restart gently";
- return <Shell><div className="mx-auto max-w-5xl px-5 py-8 md:px-10">
+ return <Shell><div className="w-full max-w-none px-5 py-8 md:px-10">
   <p className="text-xs font-black tracking-[.18em] text-emerald-700">PERSONAL HIFZ INSIGHTS</p><h1 className="mt-2 text-3xl font-black">Hifz Health & Revision Forecast</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">A transparent estimate based on your saved self-assessments and revision activity. It is a planning aid, not an assessment of Quran recitation quality.</p>
   {error&&<p role="alert" className="mt-5 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
   <section className="mt-6 grid gap-4 md:grid-cols-[1.1fr_1fr_1fr]">

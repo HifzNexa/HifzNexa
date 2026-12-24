@@ -75,7 +75,7 @@ export function Shell({children}:{children:React.ReactNode}){
  const pageTitle=nav.find(n=>path===n.href||path.startsWith(n.href+"/"))?.label??"Settings";
  return <div className="app-shell min-h-screen md:flex">
   <aside className="sidebar hidden w-64 flex-col border-r p-5 md:flex">
-   <Link href="/dashboard" className="mb-8 flex items-center gap-2 text-2xl font-black text-emerald-950 dark:text-emerald-100"><span className="brand-mark">ح</span>HifzNexa<span className="text-amber-600">.</span></Link>
+   <Link href="/dashboard" className="mb-8 flex items-center gap-2 text-2xl font-black text-emerald-950 dark:text-emerald-100"><span className="brand-mark"><img src={appPath("/icon.svg")} alt="" aria-hidden="true" className="h-full w-full object-cover"/></span>HifzNexa<span className="text-amber-600">.</span></Link>
    <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-slate-400">Your memorization space</p>
    <nav className="space-y-1">{nav.map(n=>{const I=n.icon;const active=path===n.href||path.startsWith(n.href+"/");return <Link key={n.href} href={n.href} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${active?"nav-active":"nav-link"}`}><I size={18}/>{label(n)}</Link>})}</nav>
    <div className="mt-auto space-y-4 border-t border-emerald-950/10 pt-5 dark:border-white/10">
@@ -85,7 +85,7 @@ export function Shell({children}:{children:React.ReactNode}){
   </aside>
   <main className="min-w-0 flex-1 pb-24 md:pb-8">
    <header className="topbar sticky top-0 z-10 flex items-center justify-between border-b px-4 py-3 backdrop-blur md:px-8">
-    <Link href="/dashboard" className="flex items-center gap-2 text-lg font-black text-emerald-950 dark:text-emerald-100 md:hidden"><span className="brand-mark brand-mark-small">ح</span>HifzNexa<span className="text-amber-600">.</span></Link>
+    <Link href="/dashboard" className="flex items-center gap-2 text-lg font-black text-emerald-950 dark:text-emerald-100 md:hidden"><span className="brand-mark brand-mark-small"><img src={appPath("/icon.svg")} alt="" aria-hidden="true" className="h-full w-full object-cover"/></span>HifzNexa<span className="text-amber-600">.</span></Link>
     <div className="hidden items-center gap-2 md:flex"><span className="text-xs font-bold uppercase tracking-[.16em] text-slate-400">HifzNexa</span><span className="text-slate-300">/</span><span className="text-sm font-semibold">{pageTitle}</span></div>
     <div className="ml-auto flex items-center gap-2">
      <span className="hidden text-xs text-slate-500 sm:inline">{displayName? `Assalamu alaikum, ${displayName}`:"Your personal Hifz space"}</span>

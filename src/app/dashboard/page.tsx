@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useState} from "react";
+import type {LucideIcon} from "lucide-react";
 import {Shell} from "@/components/shell";
 import {createClient} from "@/lib/supabase/client";
 import {appPath} from "@/lib/site";
@@ -27,7 +28,6 @@ export default function Dashboard(){
  const [streak,setStreak]=useState(0);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
- const today=useMemo(()=>new Date(),[]);
  useEffect(()=>{
   let live=true;
   (async()=>{
@@ -75,4 +75,4 @@ export default function Dashboard(){
   </section>
  </div></Shell>;
 }
-function Stat({icon:Icon,label,value,note}:{icon:typeof Target;label:string;value:string;note:string}){return <div className="rounded-2xl border bg-white p-5"><span className="inline-flex rounded-xl bg-emerald-50 p-2.5 text-emerald-800"><Icon size={18}/></span><p className="mt-3 text-xs font-semibold text-slate-500">{label}</p><p className="mt-1 text-2xl font-black text-emerald-950">{value}</p><p className="mt-1 text-[11px] text-slate-400">{note}</p></div>}
+function Stat({icon:Icon,label,value,note}:{icon:LucideIcon;label:string;value:string;note:string}){return <div className="rounded-2xl border bg-white p-5"><span className="inline-flex rounded-xl bg-emerald-50 p-2.5 text-emerald-800"><Icon size={18}/></span><p className="mt-3 text-xs font-semibold text-slate-500">{label}</p><p className="mt-1 text-2xl font-black text-emerald-950">{value}</p><p className="mt-1 text-[11px] text-slate-400">{note}</p></div>}

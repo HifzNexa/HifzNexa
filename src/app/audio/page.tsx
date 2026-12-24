@@ -1,88 +1,37 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import {Shell} from "@/components/shell";
-import {Play,Pause,SkipBack,SkipForward,Headphones} from "lucide-react";
-
-type Reciter={id:string;name:string};
-type AudioAyah={numberInSurah:number;audio:string; text:string};
-const reciters:Reciter[]=[
- {id:"ar.alafasy",name:"Mishary Rashid Alafasy"},
- {id:"ar.husary",name:"Mahmoud Khalil Al-Husary"},
- {id:"ar.minshawi",name:"Mohamed Siddiq Al-Minshawi"},
- {id:"ar.abdurrahmaansudais",name:"Abdurrahman As-Sudais"}
-];
-
+import {Headphones,Play,Pause,SkipBack,SkipForward,Search,Download,Radio,LoaderCircle} from "lucide-react";
+const API="https://api.mp3quran.net/v4";
+type Reciter={code:string;name?:string;name_latin?:string;recitation_count?:number};
+type Riwayah={code?:string;name?:string;qiraah?:string};
+type Recitation={code:string;style?:string;riwayahs?:Riwayah[];coverage?:{complete?:boolean;surahs?:number[]}};
+type Timing=[number,number,number];
+async function json<T>(url:string):Promise<T>{const r=await fetch(url,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error(r.status===404?"Is Qari ki is Surah ki recording available nahi.":`Audio service error (${r.status}). Dobara try karein.`);return r.json() as Promise<T>}
+function name(r:Reciter){return r.name_latin||r.name||r.code}
 export default function AudioPage(){
- const [surah,setSurah]=useState(1);
- const [reciter,setReciter]=useState("ar.alafasy");
- const [repeat,setRepeat]=useState(1);
- const [speed,setSpeed]=useState(1);
- const [ayahs,setAyahs]=useState<AudioAyah[]>([]);
- const [index,setIndex]=useState(0);
- const [loading,setLoading]=useState(false);
- const [error,setError]=useState("");
- const [playing,setPlaying]=useState(false);
- const [remaining,setRemaining]=useState(1);
- const [rangeStart,setRangeStart]=useState(1);
- const [rangeEnd,setRangeEnd]=useState(1);
- const [repeatRange,setRepeatRange]=useState(false);
- const [shouldAutoplay,setShouldAutoplay]=useState(false);
- const [restored,setRestored]=useState(false);
- const audioRef=useRef<HTMLAudioElement>(null);
- const current=ayahs[index];
-
- useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("hifznexa-audio-preferences")??"{}");if(saved&&typeof saved==="object"){if(Number.isInteger(saved.surah)&&saved.surah>=1&&saved.surah<=114)setSurah(saved.surah);if(typeof saved.reciter==="string"&&reciters.some(r=>r.id===saved.reciter))setReciter(saved.reciter);if([1,3,5,10].includes(saved.repeat))setRepeat(saved.repeat);if([0.5,0.7,0.85,1].includes(saved.speed))setSpeed(saved.speed);setRestored(true)}}catch{setRestored(true)}},[]);
- useEffect(()=>{if(!restored)return;localStorage.setItem("hifznexa-audio-preferences",JSON.stringify({surah,reciter,repeat,speed}))},[surah,reciter,repeat,speed,restored]);
- useEffect(()=>{
-  let active=true;
-  async function load(){
-   setLoading(true);setError("");setAyahs([]);setIndex(0);setPlaying(false);
-   try{
-    const response=await fetch(`https://api.alquran.cloud/v1/surah/${surah}/${reciter}`);
-    if(!response.ok)throw new Error("Recitation service is temporarily unavailable.");
-    const json=await response.json();
-    if(json.code!==200||!Array.isArray(json.data?.ayahs))throw new Error("No audio was returned for this reciter.");
-    if(active){setAyahs(json.data.ayahs);setRemaining(1);setRangeStart(1);setRangeEnd(json.data.ayahs.length);const saved=Number(localStorage.getItem("hifznexa-audio-ayah-"+surah)??1);setIndex(Number.isInteger(saved)&&saved>=1&&saved<=json.data.ayahs.length?saved-1:0)}
-   }catch(e){if(active)setError(e instanceof Error?e.message:"Could not load recitation.");}
-   finally{if(active)setLoading(false)}
-  }
-  void load();
-  return ()=>{active=false};
- },[surah,reciter]);
-
- useEffect(()=>{if(audioRef.current)audioRef.current.playbackRate=speed},[speed,current]);
- useEffect(()=>{if(current)localStorage.setItem("hifznexa-audio-ayah-"+surah,String(current.numberInSurah))},[current,surah]);
- useEffect(()=>{if(!shouldAutoplay||!audioRef.current)return;const audio=audioRef.current;const start=()=>{audio.playbackRate=speed;void audio.play().then(()=>setPlaying(true)).catch(()=>{setPlaying(false);setError("Tap play to continue playback.")});setShouldAutoplay(false)};if(audio.readyState>=2)start();else audio.addEventListener("canplay",start,{once:true});return()=>audio.removeEventListener("canplay",start)},[shouldAutoplay,current,speed]);
- useEffect(()=>{if(ayahs.length&&(index<rangeStart-1||index>=rangeEnd)){setIndex(rangeStart-1);setPlaying(false);audioRef.current?.pause()}},[rangeStart,rangeEnd,ayahs.length]);
- function play(){if(!audioRef.current||!current)return;setRemaining(repeat);void audioRef.current.play().then(()=>setPlaying(true)).catch(()=>setError("Tap play again to start audio."))}
- function handleEnded(){
-  if(remaining>1){setRemaining(v=>v-1);if(audioRef.current){audioRef.current.currentTime=0;void audioRef.current.play()}}
-  else if(index+1<rangeEnd){setRemaining(repeat);setShouldAutoplay(true);setIndex(v=>v+1)}
-  else if(repeatRange&&rangeStart>=1&&rangeStart<=rangeEnd){setRemaining(repeat);setShouldAutoplay(true);setIndex(rangeStart-1)}
-  else{setPlaying(false);setRemaining(repeat)}
- }
- function jump(next:number){setShouldAutoplay(false);setIndex(Math.max(0,Math.min(ayahs.length-1,next)));setRemaining(repeat);setPlaying(false);if(audioRef.current)audioRef.current.pause()}
- return <Shell><div className="mx-auto max-w-4xl px-5 py-8 md:px-10">
-  <p className="text-sm font-semibold tracking-wide text-emerald-700">QURAN RECITATION</p>
-  <h1 className="mt-2 text-3xl font-black">Listen & repeat</h1>
-  <p className="mt-2 text-slate-500">Choose a reciter, select a Surah, and repeat each ayah for memorization.</p>
-  <div className="mt-6 grid gap-4 sm:grid-cols-2">
-   <label className="text-sm font-semibold">Reciter<select value={reciter} onChange={e=>setReciter(e.target.value)} className="control mt-2 w-full rounded-xl p-3">{reciters.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-   <label className="text-sm font-semibold">Surah number (1–114)<input type="number" min="1" max="114" value={surah} onChange={e=>setSurah(Math.max(1,Math.min(114,Number(e.target.value)||1)))} className="control mt-2 w-full rounded-xl p-3"/></label>
-  </div>
-  <div className="mt-4 grid gap-4 sm:grid-cols-2">
-   <label className="text-sm font-semibold">Repeat each ayah<select value={repeat} onChange={e=>{setRepeat(Number(e.target.value));setRemaining(Number(e.target.value))}} className="control mt-2 w-full rounded-xl p-3">{[1,3,5,10].map(n=><option key={n} value={n}>{n} {n===1?"time":"times"}</option>)}</select></label>
-   <label className="text-sm font-semibold">Playback speed<select value={speed} onChange={e=>setSpeed(Number(e.target.value))} className="control mt-2 w-full rounded-xl p-3"><option value="1">Normal</option><option value="0.85">0.85×</option><option value="0.7">0.7×</option><option value="0.5">0.5×</option></select></label>
-  </div>
-  <div className="mt-4 grid gap-4 rounded-2xl border bg-white p-4 sm:grid-cols-2"><label className="text-sm font-semibold">Repeat range start ayah<input type="number" min="1" max={ayahs.length||1} value={rangeStart} onChange={e=>setRangeStart(Math.max(1,Math.min(rangeEnd,Number(e.target.value)||1)))} className="control mt-2 w-full rounded-xl p-3"/></label><label className="text-sm font-semibold">Repeat range end ayah<input type="number" min={rangeStart} max={ayahs.length||1} value={rangeEnd} onChange={e=>setRangeEnd(Math.max(rangeStart,Math.min(ayahs.length||1,Number(e.target.value)||rangeStart)))} className="control mt-2 w-full rounded-xl p-3"/></label><label className="flex items-center gap-2 text-sm font-semibold sm:col-span-2"><input type="checkbox" checked={repeatRange} onChange={e=>setRepeatRange(e.target.checked)}/> Loop this ayah range</label><p className="text-xs text-slate-500 sm:col-span-2">Choose a start and end ayah. Turn on loop to repeat the range; otherwise playback stops at the selected end.</p></div>
-  <section className="mt-6 rounded-3xl border bg-white p-6 shadow-sm md:p-8">
-   <div className="flex items-center gap-3"><span className="rounded-2xl bg-emerald-50 p-3 text-emerald-800"><Headphones/></span><div><p className="font-bold">Ayah player</p><p className="text-xs text-slate-500">{reciters.find(r=>r.id===reciter)?.name}</p></div></div>
-   {loading?<p className="py-12 text-center text-sm text-slate-500">Loading recitation…</p>:error?<p role="alert" className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{error}</p>:current?<><div className="py-10 text-center"><p className="text-sm text-slate-500">Surah {surah} · Ayah {current.numberInSurah}</p><p className="mt-3 text-sm text-emerald-700">Repeat {repeat}× · {remaining} remaining</p><div className="mx-auto mt-5 h-1.5 max-w-md overflow-hidden rounded-full bg-emerald-100"><div className="h-full rounded-full bg-emerald-700" style={{width:`${((index+1)/ayahs.length)*100}%`}}/></div></div>
-    <audio ref={audioRef} src={current.audio} onEnded={handleEnded} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>setError("This audio track could not be played. Try another reciter.")}/>
-    <div className="flex items-center justify-center gap-5"><button aria-label="Previous ayah" onClick={()=>jump(index-1)} disabled={index===0} className="control rounded-full p-3 disabled:opacity-30"><SkipBack/></button><button aria-label={playing?"Pause":"Play"} onClick={()=>{if(playing)audioRef.current?.pause();else play()}} className="rounded-full bg-emerald-900 p-4 text-white"><span className="sr-only">{playing?"Pause":"Play"}</span>{playing?<Pause/>:<Play/>}</button><button aria-label="Next ayah" onClick={()=>jump(index+1)} disabled={index===ayahs.length-1} className="control rounded-full p-3 disabled:opacity-30"><SkipForward/></button></div>
-    <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs text-slate-500"><span>Ayah {index+1} of {ayahs.length}</span><button onClick={()=>jump(0)} className="rounded-lg border px-3 py-2 font-semibold text-emerald-800">Start Surah</button><span>Your listening position is saved on this device.</span></div>
-   </>:<p className="py-12 text-center text-sm text-slate-500">Choose a Surah to load recitation.</p>}
-  </section>
-  <p className="mt-4 text-xs text-slate-400">Audio is streamed from AlQuran Cloud. Availability may vary by reciter and network.</p>
- </div></Shell>
+ const [reciters,setReciters]=useState<Reciter[]>([]),[recitations,setRecitations]=useState<Recitation[]>([]);
+ const [reciter,setReciter]=useState(""),[recitation,setRecitation]=useState(""),[surah,setSurah]=useState(1);
+ const [audioUrl,setAudioUrl]=useState(""),[search,setSearch]=useState(""),[style,setStyle]=useState("all");
+ const [loadingReciters,setLoadingReciters]=useState(true),[loadingRecitations,setLoadingRecitations]=useState(false),[loadingAudio,setLoadingAudio]=useState(false);
+ const [error,setError]=useState(""),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1),[repeat,setRepeat]=useState(1),[remaining,setRemaining]=useState(1);
+ const [count,setCount]=useState(7),[rangeStart,setRangeStart]=useState(1),[rangeEnd,setRangeEnd]=useState(7),[loop,setLoop]=useState(false),[currentAyah,setCurrentAyah]=useState(1);
+ const [timings,setTimings]=useState<Timing[]>([]);const audio=useRef<HTMLAudioElement>(null);
+ const chosen=reciters.find(r=>r.code===reciter),chosenRead=recitations.find(r=>r.code===recitation);
+ const visible=useMemo(()=>reciters.filter(r=>name(r).toLowerCase().includes(search.toLowerCase())&&(style==="all"||recitations.some(x=>x.code.startsWith(r.code+"/")&&x.style===style))),[reciters,search,style,recitations]);
+ useEffect(()=>{let live=true;(async()=>{try{const result=await json<{data?:Reciter[]}>(API+"/reciters?all=true");const list=result.data??[];if(!live)return;setReciters(list);const saved=localStorage.getItem("hifznexa-qari-code");setReciter(list.find(r=>r.code===saved)?.code??list[0]?.code??"");if(!list.length)setError("Qari list filhal available nahi.")}catch(e){if(live)setError(e instanceof Error?e.message:"Qari list load nahi hui.")}finally{if(live)setLoadingReciters(false)}})();return()=>{live=false}},[]);
+ useEffect(()=>{if(!reciter)return;let live=true;setLoadingRecitations(true);setRecitations([]);setRecitation("");setAudioUrl("");setTimings([]);setError("");(async()=>{try{const result=await json<{data?:Recitation[]}>(API+"/recitations?reciter="+encodeURIComponent(reciter)+"&all=true");const list=result.data??[];if(!live)return;setRecitations(list);const saved=localStorage.getItem("hifznexa-recitation-code");setRecitation(list.find(r=>r.code===saved)?.code??list[0]?.code??"");if(!list.length)setError("Is Qari ki recitations available nahi milin.");localStorage.setItem("hifznexa-qari-code",reciter)}catch(e){if(live)setError(e instanceof Error?e.message:"Recitations load nahi huin.")}finally{if(live)setLoadingRecitations(false)}})();return()=>{live=false}},[reciter]);
+ useEffect(()=>{if(recitation)localStorage.setItem("hifznexa-recitation-code",recitation)},[recitation]);
+ useEffect(()=>{if(!recitation)return;let live=true;setLoadingAudio(true);setError("");setAudioUrl("");setTimings([]);setPlaying(false);audio.current?.pause();(async()=>{try{const [a,s]=await Promise.all([json<{data?:{files?:{original?:{url?:string};mp3_64?:{url?:string}}}}>(API+"/recitations/"+encodeURIComponent(recitation)+"/surahs/"+surah),json<{data?:{ayah_count?:number}}>(API+"/surahs/"+surah)]);const url=a.data?.files?.original?.url||a.data?.files?.mp3_64?.url;if(!url)throw new Error("Is Surah ki audio file nahi mili.");const n=s.data?.ayah_count??7;if(!live)return;setAudioUrl(url);setCount(n);setRangeStart(1);setRangeEnd(n);setCurrentAyah(1);try{const t=await json<{data?:{ayahs?:Timing[];timings?:Timing[]}}>(API+"/recitations/"+encodeURIComponent(recitation)+"/surahs/"+surah+"/ayah-timings?ayah=1-"+n);const rows=t.data?.ayahs??t.data?.timings??[];if(live)setTimings(rows)}catch{if(live)setTimings([])}}catch(e){if(live)setError(e instanceof Error?e.message:"Audio load nahi hui.")}finally{if(live)setLoadingAudio(false)}})();return()=>{live=false}},[recitation,surah]);
+ useEffect(()=>{if(audio.current)audio.current.playbackRate=speed},[speed,audioUrl]);
+ function seek(n:number){const row=timings.find(x=>x[0]===n);if(row&&audio.current){audio.current.currentTime=row[1]/1000;setCurrentAyah(n)}}
+ function onTime(){if(!audio.current||!timings.length)return;const ms=audio.current.currentTime*1000;const row=timings.find(x=>ms>=x[1]&&ms<x[2]);if(row&&row[0]!==currentAyah)setCurrentAyah(row[0]);const end=timings.find(x=>x[0]===rangeEnd);if(end&&ms>=end[2]){if(remaining>1){setRemaining(v=>v-1);seek(rangeStart)}else if(loop){setRemaining(repeat);seek(rangeStart)}else{audio.current.pause();setPlaying(false)}}}
+ function start(){if(!audio.current)return;setRemaining(repeat);void audio.current.play().catch(()=>setError("Play button dobara press karein."))}
+ return <Shell><div className="mx-auto max-w-5xl px-5 py-8 md:px-10">
+ <p className="text-sm font-semibold tracking-wide text-emerald-700">QURAN AUDIO LIBRARY</p><h1 className="mt-2 text-3xl font-black text-emerald-950">Listen & repeat</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Available Qaris aur unki recitations mein search karein. Surah-wise audio, slow playback aur ayah repeat.</p>
+ <section className="mt-6 rounded-2xl border bg-white p-4 md:p-5"><div className="flex items-center gap-2 font-bold text-emerald-950"><Search size={18}/> Qari directory</div><div className="mt-4 grid gap-3 md:grid-cols-[1fr_190px]"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Qari ka naam search karein — Arabic ya English" className="control min-w-0 rounded-xl p-3"/><select value={style} onChange={e=>setStyle(e.target.value)} className="control rounded-xl p-3"><option value="all">All styles</option><option value="murattal">Murattal</option><option value="mujawwad">Mujawwad</option><option value="muallim">Muallim</option><option value="featured">Featured</option><option value="archival">Archival</option></select></div>{loadingReciters?<p className="py-5 text-sm text-slate-500">Loading Qaris…</p>:<div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-slate-500">{visible.length} available Qaris</p><select aria-label="Select Qari" value={reciter} onChange={e=>setReciter(e.target.value)} className="control min-w-0 max-w-full rounded-xl p-3 text-sm"><option value="">Select Qari</option>{visible.map(r=><option key={r.code} value={r.code}>{name(r)}</option>)}</select></div>}{!loadingReciters&&!visible.length&&<p className="py-4 text-sm text-slate-500">Is search mein koi Qari nahi mila.</p>}</section>
+ <section className="mt-4 grid gap-4 rounded-2xl border bg-white p-4 md:grid-cols-2 md:p-5"><div><label className="text-sm font-semibold">Recitation / Riwayah</label><select value={recitation} onChange={e=>setRecitation(e.target.value)} disabled={loadingRecitations||!recitations.length} className="control mt-2 w-full rounded-xl p-3"><option value="">{loadingRecitations?"Loading recitations…":"Select recitation"}</option>{recitations.map(r=><option key={r.code} value={r.code}>{r.style||"Recitation"} · {(r.riwayahs??[]).map(x=>x.name||x.code||x.qiraah).filter(Boolean).join(", ")||r.code}</option>)}</select></div><div><label className="text-sm font-semibold">Surah (1–114)</label><input type="number" min="1" max="114" value={surah} onChange={e=>setSurah(Math.max(1,Math.min(114,Number(e.target.value)||1)))} className="control mt-2 w-full rounded-xl p-3"/></div><div className="md:col-span-2 flex flex-wrap gap-2 text-xs text-slate-500"><span className="rounded-lg bg-emerald-50 px-3 py-2 font-semibold text-emerald-800">{chosen?name(chosen):"Choose a Qari"}</span><span className="rounded-lg bg-slate-100 px-3 py-2">{chosenRead?.style||"Recitation style"}</span><span className="rounded-lg bg-slate-100 px-3 py-2">{chosenRead?.coverage?.complete?"Complete Quran":(chosenRead?.coverage?.surahs?.length??0)+" Surahs listed"}</span></div></section>
+ <section className="mt-4 rounded-3xl border bg-white p-5 shadow-sm md:p-7"><div className="flex items-center gap-3"><span className="rounded-2xl bg-emerald-50 p-3 text-emerald-800"><Headphones size={22}/></span><div><h2 className="font-bold text-emerald-950">Surah audio player</h2><p className="text-xs text-slate-500">{chosen?name(chosen):"Quran recitation"} · Surah {surah}</p></div></div>{loadingAudio?<p className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500"><LoaderCircle className="animate-spin" size={17}/> Loading audio…</p>:error?<p role="alert" className="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{error}</p>:audioUrl?<><audio ref={audio} src={audioUrl} preload="metadata" onTimeUpdate={onTime} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>{if(loop&&!timings.length){if(audio.current)audio.current.currentTime=0;void audio.current?.play()}else setPlaying(false)}}/><div className="my-8 text-center"><p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">Now playing</p><p className="mt-2 text-2xl font-black text-emerald-950">Surah {surah}</p><p className="mt-2 text-sm text-slate-500">Ayah {currentAyah} of {count}</p><div className="mx-auto mt-4 h-2 max-w-lg overflow-hidden rounded-full bg-emerald-100"><div className="h-full rounded-full bg-emerald-700" style={{width:currentAyah/count*100+"%"}}/></div></div><div className="flex items-center justify-center gap-5"><button onClick={()=>seek(Math.max(1,currentAyah-1))} disabled={!timings.length||currentAyah<=1} aria-label="Previous ayah" className="control rounded-full p-3 disabled:opacity-30"><SkipBack/></button><button onClick={()=>{if(playing)audio.current?.pause();else start()}} aria-label={playing?"Pause":"Play"} className="rounded-full bg-emerald-900 p-4 text-white">{playing?<Pause/>:<Play/>}</button><button onClick={()=>seek(Math.min(count,currentAyah+1))} disabled={!timings.length||currentAyah>=count} aria-label="Next ayah" className="control rounded-full p-3 disabled:opacity-30"><SkipForward/></button></div><div className="mt-6 grid gap-3 sm:grid-cols-3"><label className="text-sm font-semibold">Speed<select value={speed} onChange={e=>setSpeed(Number(e.target.value))} className="control mt-2 w-full rounded-xl p-3"><option value="1">Normal</option><option value=".85">0.85×</option><option value=".7">0.7×</option><option value=".5">0.5×</option></select></label><label className="text-sm font-semibold">Repeat range<select value={repeat} onChange={e=>{setRepeat(Number(e.target.value));setRemaining(Number(e.target.value))}} className="control mt-2 w-full rounded-xl p-3">{[1,3,5,10].map(n=><option key={n} value={n}>{n} times</option>)}</select></label><label className="text-sm font-semibold">Jump to ayah<input type="number" min="1" max={count} value={currentAyah} onChange={e=>seek(Math.max(1,Math.min(count,Number(e.target.value)||1)))} disabled={!timings.length} className="control mt-2 w-full rounded-xl p-3"/></label></div><div className="mt-4 grid gap-3 rounded-xl bg-emerald-50 p-4 sm:grid-cols-2"><label className="text-sm font-semibold">Range start<input type="number" min="1" max={count} value={rangeStart} onChange={e=>setRangeStart(Math.max(1,Math.min(rangeEnd,Number(e.target.value)||1)))} disabled={!timings.length} className="control mt-2 w-full rounded-xl p-3"/></label><label className="text-sm font-semibold">Range end<input type="number" min={rangeStart} max={count} value={rangeEnd} onChange={e=>setRangeEnd(Math.max(rangeStart,Math.min(count,Number(e.target.value)||rangeStart)))} disabled={!timings.length} className="control mt-2 w-full rounded-xl p-3"/></label><label className="flex items-center gap-2 text-sm font-semibold sm:col-span-2"><input type="checkbox" checked={loop} onChange={e=>setLoop(e.target.checked)}/> Loop selected ayah range</label>{!timings.length&&<p className="text-xs text-amber-800 sm:col-span-2">Is recording ke ayah timings available nahi; full Surah playback available hai.</p>}</div><div className="mt-4 flex flex-wrap items-center justify-between gap-3"><a href={audioUrl} download className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold text-emerald-800"><Download size={16}/> Download audio</a><span className="text-xs text-slate-400">Audio source: MP3Quran</span></div></>:<p className="py-10 text-center text-sm text-slate-500">Qari aur recitation select karein.</p>}</section>
+ <section className="mt-4 rounded-2xl border border-emerald-900/10 bg-emerald-50 p-4 text-xs leading-6 text-emerald-950"><div className="flex items-center gap-2 font-bold"><Radio size={15}/> Audio library information</div><p className="mt-1">Catalogue mein source par available Qaris aur recordings search ki ja sakti hain. Har Qari ki har Surah zaroori nahi ke available ho. Audio internet se stream hoti hai; offline download browser aur source ki support par depend karta hai.</p></section>
+ </div></Shell>;
 }

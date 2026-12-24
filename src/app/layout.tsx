@@ -5,6 +5,7 @@ export const metadata:Metadata={
  title:"HifzNexa — Your Quran Memorization Journey",
  description:"A free, private Quran memorization and revision companion.",
  applicationName:"HifzNexa",
+ appleWebApp:{capable:true,title:"HifzNexa",statusBarStyle:"default"},
  manifest:"/manifest.json",
  icons:{icon:"/icon.svg",shortcut:"/icon.svg",apple:"/icon.svg"}
 };
